@@ -1,7 +1,7 @@
 /*****************************************************************************/
 /**  Definiciones de constantes y estructuras usadas en la libreria, junto  **/
 /**  con los perfiles de las funciones de manipulacion de la TDS.           **/
-/**                     Jose Miguel Benedi, 2022-2023 <jbenedi@dsic.upv.es> **/
+/**                     Jose Miguel Benedi, 2024-2025 <jbenedi@dsic.upv.es> **/
 /*****************************************************************************/
 /*****************************************************************************/
 #ifndef _LIBTDS_H

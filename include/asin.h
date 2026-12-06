@@ -98,7 +98,23 @@ extern int yydebug;
 
 /* Value type.  */
 #if ! defined YYSTYPE && ! defined YYSTYPE_IS_DECLARED
-typedef int YYSTYPE;
+union YYSTYPE
+{
+#line 15 "src/asin.y"
+
+    char *ident;
+    int cent;
+    struct {
+        int t;      /* tipo de la expresion */
+        int d;      /* desplazamiento/valor auxiliar */
+    } expre;
+    int tipo;
+    struct { int ref; int talla; int err; } par;
+
+#line 115 "asin.h"
+
+};
+typedef union YYSTYPE YYSTYPE;
 # define YYSTYPE_IS_TRIVIAL 1
 # define YYSTYPE_IS_DECLARED 1
 #endif
