@@ -85,10 +85,21 @@
           ;
 
   const
-          : CTE_   { $$.t = T_ENTERO; $$.d = $1; }
-          | TRUE_  { $$.t = T_LOGICO; $$.d = 1; }
-          | FALSE_ { $$.t = T_LOGICO; $$.d = 0; }
-          ;
+          : CTE_   
+            { $$.t = T_ENTERO; $$.d = creaVarTemp();
+            emite(EASIG, crArgEnt($1), crArgNul(), crArgPos(niv, $$.d));
+            }
+          | TRUE_
+            { $$.t = T_LOGICO;
+              $$.d = creaVarTemp();
+              emite(EASIG, crArgEnt(1), crArgNul(), crArgPos(niv, $$.d));
+            }
+          | FALSE_
+            { $$.t = T_LOGICO;
+              $$.d = creaVarTemp();
+              emite(EASIG, crArgEnt(0), crArgNul(), crArgPos(niv, $$.d));
+            }
+        ;
 
   tipoSimp
           : INT_  { $$ = T_ENTERO; }
@@ -202,10 +213,14 @@
                   yyerror("Objeto no declarado");
               else if (sim.t != T_ENTERO || sim.ref >= 0)
                   yyerror("La instruccion read requiere una variable de tipo entero");
+              else
+                  emite(EREAD, crArgNul(), crArgNul(), crArgPos(sim.n, sim.d));
             }
           | PRINT_ PARA_ expre PARC_ PYC_
             { if ($3.t != T_ERROR && $3.t != T_ENTERO)
                   yyerror("La instruccion print requiere una expresion de tipo entero");
+              else if ($3.t != T_ERROR)
+                  emite(EWRITE, crArgNul(), crArgNul(), crArgPos(niv, $3.d));
             }
           ;
 
@@ -228,7 +243,7 @@
           | expre        { $$ = $1; }
           ;
 
-  expre
+ expre
           : expreLogic
             { $$ = $1; }
           | ID_ ASIG_ expre
@@ -243,7 +258,12 @@
               else if ($3.t != T_ERROR) {
                   if (sim.t != $3.t)
                       yyerror("Error de tipos en la asignacion");
-                  else $$.t = sim.t;
+                  else {
+                      $$.t = sim.t;
+                      emite(EASIG, crArgPos(niv, $3.d), crArgNul(), crArgPos(sim.n, sim.d));
+                      $$.d = creaVarTemp();
+                      emite(EASIG, crArgPos(sim.n, sim.d), crArgNul(), crArgPos(niv, $$.d));
+                  }
               }
             }
           | ID_ CORA_ expre CORC_ ASIG_ expre
@@ -264,8 +284,12 @@
                       yyerror("El tipo de la expresion no coincide con el del array");
                       ok = 0;
                   }
-                  if (ok && $3.t != T_ERROR && $6.t != T_ERROR)
+                  if (ok && $3.t != T_ERROR && $6.t != T_ERROR) {
                       $$.t = dim.telem;
+                      emite(EVA, crArgPos(sim.n, sim.d), crArgPos(niv, $3.d), crArgPos(niv, $6.d));
+                      $$.d = creaVarTemp();
+                      emite(EASIG, crArgPos(niv, $6.d), crArgNul(), crArgPos(niv, $$.d));
+                  }
               }
             }
           ;
@@ -392,12 +416,29 @@
           | opUna expreUna
             { $$.t = T_ERROR; $$.d = 0;
               if ($2.t != T_ERROR) {
-                  if ($1 == 3) {                      /* NOT */
-                      if ($2.t == T_LOGICO) $$.t = T_LOGICO;
-                      else yyerror("El operador ! requiere un operando logico");
+                  if ($1 == 3) {                      /* NOT '!' */
+                      if ($2.t == T_LOGICO) {
+                          $$.t = T_LOGICO;
+                          $$.d = creaVarTemp();
+                          /* Si $2 == 0 -> resultado 1; si $2 != 0 -> resultado 0 */
+                          emite(EASIG, crArgEnt(1), crArgNul(), crArgPos(niv, $$.d));
+                          emite(EIGUAL, crArgPos(niv, $2.d), crArgEnt(0), crArgEtq(si + 2));
+                          emite(EASIG, crArgEnt(0), crArgNul(), crArgPos(niv, $$.d));
+                      } else {
+                          yyerror("El operador ! requiere un operando logico");
+                      }
                   } else {                            /* + y - unarios */
-                      if ($2.t == T_ENTERO) $$.t = T_ENTERO;
-                      else yyerror("Los operadores unarios + y - requieren un operando entero");
+                      if ($2.t == T_ENTERO) {
+                          $$.t = T_ENTERO;
+                          $$.d = creaVarTemp();
+                          if ($1 == 1) {              /* '+' unario */
+                              emite(EASIG, crArgPos(niv, $2.d), crArgNul(), crArgPos(niv, $$.d));
+                          } else {                    /* '-' unario */
+                              emite(ESIG, crArgPos(niv, $2.d), crArgNul(), crArgPos(niv, $$.d));
+                          }
+                      } else {
+                          yyerror("Los operadores unarios + y - requieren un operando entero");
+                      }
                   }
               }
             }
@@ -417,7 +458,11 @@
                   yyerror("Un array debe usarse con indice");
               else if (sim.ref >= 0)
                   yyerror("Una funcion no puede usarse como variable");
-              else $$.t = sim.t;
+              else {
+                  $$.t = sim.t;
+                  $$.d = creaVarTemp();
+                  emite(EASIG, crArgPos(sim.n, sim.d), crArgNul(), crArgPos(niv, $$.d));
+              }
             }
           | ID_ CORA_ expre CORC_
             { SIMB sim = obtTdS($1);
@@ -427,9 +472,14 @@
               else if (sim.t != T_ARRAY)
                   yyerror("La variable debe ser de tipo array");
               else {
+                  DIM dim = obtTdA(sim.ref);
                   if ($3.t != T_ERROR && $3.t != T_ENTERO)
                       yyerror("El indice del array debe ser entero");
-                  $$.t = obtTdA(sim.ref).telem;
+                  $$.t = dim.telem;
+                  if ($3.t != T_ERROR) {
+                      $$.d = creaVarTemp();
+                      emite(EAV, crArgPos(sim.n, sim.d), crArgPos(niv, $3.d), crArgPos(niv, $$.d));
+                  }
               }
             }
           | ID_ PARA_ paramAct PARC_
@@ -442,7 +492,7 @@
               else if (!$3.err) {
                   if (!cmpDom(sim.ref, $3.ref))
                       yyerror("En el dominio de los parametros actuales");
-                  else $$.t = obtTdD(sim.ref).tipo;   /* tipo del rango de la funcion */
+                  else $$.t = obtTdD(sim.ref).tipo;
               }
             }
           ;
