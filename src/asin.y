@@ -10,7 +10,6 @@
   extern int verbosidad;
   extern int verTdS;
 
-  int nMain = 0;
   %}
 
   %union {
@@ -34,19 +33,29 @@
   %token <cent> CTE_
 
   %type <tipo> tipoSimp
-  %type <expre> const expre expreLogic expreIgual expreRel expreAd expreMul expreUna expreSufi expreOP
+  %type <expre> const expre expreLogic expreIgual expreRel expreAd expreMul expreUna expreSufi expreOP bloque
   %type <cent> opUna opLogic opIgual opRel opAd opMul
   %type <par> paramForm listParamForm paramAct listParamAct
 
   %%
 
-  programa
-          : { niv = 0; dvar = 0; cargaContexto(niv); }
-            listDecla
-            { if (nMain == 0) yyerror("No existe la funcion main");
-              else if (nMain > 1) yyerror("El programa tiene mas de un main");
-            }
-          ;
+programa
+        : { niv = 0; dvar = 0; cargaContexto(niv);
+            $<cent>$ = creaLans(si);
+            emite(INCTOP, crArgNul(), crArgNul(), crArgEnt(-1));   /* talla globales: se completa al final */
+          }
+          { $<cent>$ = creaLans(si);
+            emite(GOTOS, crArgNul(), crArgNul(), crArgEtq(-1));    /* salto a main: se completa al final */
+          }
+          listDecla
+          { SIMB sim = obtTdS("main");
+            if (sim.t == T_ERROR || sim.t == T_ARRAY || sim.ref < 0)
+                yyerror("No existe la funcion main");      /* no esta, o no es una funcion */
+            else
+                completaLans($<cent>2, crArgEtq(sim.d));   /* sim.d = direccion de entrada de main */
+            completaLans($<cent>1, crArgEnt(dvar));        /* dvar = talla del segmento global */
+          }
+        ;
 
   listDecla
           : decla
@@ -58,31 +67,34 @@
           | declaFunc
           ;
 
-  declaVar
-          : tipoSimp ID_ PYC_
-            { if (!insTdS($2, VARIABLE, $1, niv, dvar, -1))
-                  yyerror("Identificador repetido");
-              else dvar += TALLA_TIPO_SIMPLE;
+declaVar
+        : tipoSimp ID_ PYC_
+          { if (!insTdS($2, VARIABLE, $1, niv, dvar, -1))
+                yyerror("Identificador repetido");
+            else dvar += TALLA_TIPO_SIMPLE;
+          }
+        | tipoSimp ID_ ASIG_ const PYC_
+          { if ($4.t != T_ERROR && $4.t != $1)
+                yyerror("Error de tipos en la inicializacion de la variable");
+            if (!insTdS($2, VARIABLE, $1, niv, dvar, -1))
+                yyerror("Identificador repetido");
+            else {
+                emite(EASIG, crArgEnt($4.d), crArgNul(), crArgPos(niv, dvar));
+                dvar += TALLA_TIPO_SIMPLE;
             }
-          | tipoSimp ID_ ASIG_ const PYC_
-            { if ($4.t != T_ERROR && $4.t != $1)
-                  yyerror("Error de tipos en la inicializacion de la variable");
-              if (!insTdS($2, VARIABLE, $1, niv, dvar, -1))
-                  yyerror("Identificador repetido");
-              else dvar += TALLA_TIPO_SIMPLE;
+          }
+        | tipoSimp ID_ CORA_ CTE_ CORC_ PYC_
+          { int numelem = $4;
+            if ($4 <= 0) {
+                yyerror("Talla inapropiada del array");
+                numelem = 0;
             }
-          | tipoSimp ID_ CORA_ CTE_ CORC_ PYC_
-            { int numelem = $4;
-              if ($4 <= 0) {
-                  yyerror("Talla inapropiada del array");
-                  numelem = 0;
-              }
-              int refe = insTdA($1, numelem);
-              if (!insTdS($2, VARIABLE, T_ARRAY, niv, dvar, refe))
-                  yyerror("Identificador repetido");
-              else dvar += numelem * TALLA_TIPO_SIMPLE;
-            }
-          ;
+            int refe = insTdA($1, numelem);
+            if (!insTdS($2, VARIABLE, T_ARRAY, niv, dvar, refe))
+                yyerror("Identificador repetido");
+            else dvar += numelem * TALLA_TIPO_SIMPLE;
+          }
+        ;
 
   const
           : CTE_   
@@ -106,23 +118,44 @@
           | BOOL_ { $$ = T_LOGICO; }
           ;
 
-  declaFunc
-          : tipoSimp ID_
-            { niv++; cargaContexto(niv);
-              $<cent>$ = dvar;               /* guarda el dvar global */
-              dvar = 0;
+declaFunc
+        : tipoSimp ID_
+          { niv++; cargaContexto(niv);
+            $<cent>$ = dvar;                 /* guarda el dvar global */
+            dvar = 0;
+          }
+          PARA_ paramForm PARC_
+          { /* desp de la funcion = direccion de entrada (la usara CALL) */
+            if (!insTdS($2, FUNCION, $1, niv-1, si, $5.ref)) {
+                if (strcmp($2, "main") == 0)
+                    yyerror("El programa tiene mas de un main");
+                else
+                    yyerror("Identificador de funcion repetido");
             }
-            PARA_ paramForm PARC_
-            { if (!insTdS($2, FUNCION, $1, niv-1, -1, $5.ref))
-                  yyerror("Identificador de funcion repetido");
-              if (strcmp($2, "main") == 0) nMain++;
-            }
-            bloque
-            { if (verTdS) mostrarTdS();
-              descargaContexto(niv); niv--;
-              dvar = $<cent>3;               /* restaura el dvar global */
-            }
-          ;
+
+            emite(PUSHFP, crArgNul(), crArgNul(), crArgNul());
+            emite(FPTOP,  crArgNul(), crArgNul(), crArgNul());
+            $<cent>$ = creaLans(si);
+            emite(INCTOP, crArgNul(), crArgNul(), crArgEnt(-1));   /* se completa abajo */
+          }
+          bloque
+          { /* valor de retorno: hueco justo debajo de los parametros */
+            emite(EASIG, crArgPos(niv, $8.d), crArgNul(),
+                  crArgPos(niv, -TALLA_SEGENLACES - $5.talla - TALLA_TIPO_SIMPLE));
+
+            emite(TOPFP, crArgNul(), crArgNul(), crArgNul());
+            emite(FPPOP, crArgNul(), crArgNul(), crArgNul());
+            if (strcmp($2, "main") == 0) emite(FIN, crArgNul(), crArgNul(), crArgNul());
+            else                         emite(RET, crArgNul(), crArgNul(), crArgNul());
+
+            /* dvar = locales + temporales de la funcion */
+            completaLans($<cent>7, crArgEnt(dvar));
+
+            if (verTdS) mostrarTdS();
+            descargaContexto(niv); niv--;
+            dvar = $<cent>3;                 /* restaura el dvar global */
+          }
+        ;
 
   paramForm
           : /* lambda */
@@ -148,17 +181,18 @@
             }
           ;
 
-  /* obtTdD(-1) devuelve la informacion de la funcion que se esta compilando;
-    si su declaracion fallo (p.ej. identificador repetido) tipo == T_ERROR   */
-  bloque
-          : LLAVA_ declaVarLocal listInst RETURN_ expre PYC_ LLAVC_
-            { INF inf = obtTdD(-1);
-              if (inf.tipo == T_ERROR)
-                  yyerror("Error en la declaracion de la funcion");
-              else if ($5.t != T_ERROR && inf.tipo != $5.t)
-                  yyerror("Error de tipos en el 'return'");
-            }
-          ;
+/* obtTdD(-1) devuelve la informacion de la funcion que se esta compilando;
+   si su declaracion fallo (p.ej. identificador repetido) tipo == T_ERROR   */
+bloque
+        : LLAVA_ declaVarLocal listInst RETURN_ expre PYC_ LLAVC_
+          { INF inf = obtTdD(-1);
+            if (inf.tipo == T_ERROR)
+                yyerror("Error en la declaracion de la funcion");
+            else if ($5.t != T_ERROR && inf.tipo != $5.t)
+                yyerror("Error de tipos en el 'return'");
+            $$ = $5;                         /* sube t y d de la expresion del return */
+          }
+        ;
 
   declaVarLocal
           : /* lambda */
@@ -482,20 +516,28 @@
                   }
               }
             }
-          | ID_ PARA_ paramAct PARC_
-            { SIMB sim = obtTdS($1);
-              $$.t = T_ERROR; $$.d = 0;
-              if (sim.t == T_ERROR)
-                  yyerror("Objeto no declarado");
-              else if (sim.t == T_ARRAY || sim.ref < 0)
-                  yyerror("El identificador no es una funcion");
-              else if (!$3.err) {
-                  if (!cmpDom(sim.ref, $3.ref))
-                      yyerror("En el dominio de los parametros actuales");
-                  else $$.t = obtTdD(sim.ref).tipo;
-              }
+          | ID_ PARA_
+          { emite(EPUSH, crArgNul(), crArgNul(), crArgEnt(0)); }   /* hueco del valor de retorno */
+          paramAct PARC_
+          { SIMB sim = obtTdS($1);
+            $$.t = T_ERROR; $$.d = 0;
+            if (sim.t == T_ERROR)
+                yyerror("Objeto no declarado");
+            else if (sim.t == T_ARRAY || sim.ref < 0)
+                yyerror("El identificador no es una funcion");
+            else if (!$4.err) {
+                if (!cmpDom(sim.ref, $4.ref))
+                    yyerror("En el dominio de los parametros actuales");
+                else {
+                    $$.t = obtTdD(sim.ref).tipo;
+                    emite(CALL,   crArgNul(), crArgNul(), crArgEtq(sim.d));
+                    emite(DECTOP, crArgNul(), crArgNul(), crArgEnt($4.talla));
+                    $$.d = creaVarTemp();
+                    emite(EPOP,   crArgNul(), crArgNul(), crArgPos(niv, $$.d));
+                }
             }
-          ;
+          }
+        ;
 
   paramAct
           : /* lambda */
@@ -504,18 +546,21 @@
             { $$ = $1; }
           ;
 
-  listParamAct
-          : expre
-            { $$.ref = insTdD(-1, $1.t);
-              $$.talla = TALLA_TIPO_SIMPLE;
-              $$.err = ($1.t == T_ERROR);
-            }
-          | expre COMA_ listParamAct
-            { $$.ref = insTdD($3.ref, $1.t);
-              $$.talla = $3.talla + TALLA_TIPO_SIMPLE;
-              $$.err = ($1.t == T_ERROR) || $3.err;
-            }
-          ;
+listParamAct
+        : expre
+          { emite(EPUSH, crArgNul(), crArgNul(), crArgPos(niv, $1.d));
+            $$.ref = insTdD(-1, $1.t);
+            $$.talla = TALLA_TIPO_SIMPLE;
+            $$.err = ($1.t == T_ERROR);
+          }
+        | expre
+          { emite(EPUSH, crArgNul(), crArgNul(), crArgPos(niv, $1.d)); }
+          COMA_ listParamAct
+          { $$.ref = insTdD($4.ref, $1.t);
+            $$.talla = $4.talla + TALLA_TIPO_SIMPLE;
+            $$.err = ($1.t == T_ERROR) || $4.err;
+          }
+        ;
 
   opLogic
           : AND_ { $$ = AND_;}
