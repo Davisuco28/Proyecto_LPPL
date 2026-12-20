@@ -79,7 +79,7 @@ declaVar
             if (!insTdS($2, VARIABLE, $1, niv, dvar, -1))
                 yyerror("Identificador repetido");
             else {
-                emite(EASIG, crArgEnt($4.d), crArgNul(), crArgPos(niv, dvar));
+                emite(EASIG, crArgPos(niv,$4.d), crArgNul(), crArgPos(niv, dvar));
                 dvar += TALLA_TIPO_SIMPLE;
             }
           }
@@ -419,15 +419,15 @@ expreLogic
                     $$.t = T_LOGICO;
                     $$.d = creaVarTemp();
                     if ($2 == AND_) {
-                        emite(EASIG, crArgent(0), crArgNul(), crArgPos(niv, $$.d));
-                        emite(EIGUAL, crArgPos(niv, $1.d), crArgent(0), crArgEtq(si + 3));
-                        emite(EIGUAL, crArgPos(niv, $3.d), crArgent(0), crArgEtq(si + 2));
-                        emite(EASIG, crArgent(1), crArgNul(), crArgPos(niv, $$.d));
+                        emite(EASIG, crArgEnt(0), crArgNul(), crArgPos(niv, $$.d));
+                        emite(EIGUAL, crArgPos(niv, $1.d), crArgEnt(0), crArgEtq(si + 3));
+                        emite(EIGUAL, crArgPos(niv, $3.d), crArgEnt(0), crArgEtq(si + 2));
+                        emite(EASIG, crArgEnt(1), crArgNul(), crArgPos(niv, $$.d));
                     } else {
-                        emite(EASIG, crArgent(1), crArgNul(), crArgPos(niv, $$.d));
-                        emite(EDIST, crArgPos(niv, $1.d), crArgent(0), crArgEtq(si + 3));
-                        emite(EDIST, crArgPos(niv, $3.d), crArgent(0), crArgEtq(si + 2));
-                        emite(EASIG, crArgent(0), crArgNul(), crArgPos(niv, $$.d));
+                        emite(EASIG, crArgEnt(1), crArgNul(), crArgPos(niv, $$.d));
+                        emite(EDIST, crArgPos(niv, $1.d), crArgEnt(0), crArgEtq(si + 3));
+                        emite(EDIST, crArgPos(niv, $3.d), crArgEnt(0), crArgEtq(si + 2));
+                        emite(EASIG, crArgEnt(0), crArgNul(), crArgPos(niv, $$.d));
                     }
                 }
                 else{
@@ -448,10 +448,10 @@ expreIgual
                 if ($1.t == $3.t && ($1.t == T_ENTERO || $1.t == T_LOGICO)){
                     $$.t = T_LOGICO;
                     $$.d = creaVarTemp();
-                    emite(EASIG,crArgent(0),crArgNul(),crArgPos(niv,$$.d));
+                    emite(EASIG,crArgEnt(0),crArgNul(),crArgPos(niv,$$.d));
                     emite($2,crArgPos(niv,$1.d),crArgPos(niv,$3.d),crArgEtq(si + 2));
                     emite(GOTOS,crArgNul(),crArgNul(),crArgEtq(si + 2));
-                    emite(EASIG,crArgent(1),crArgNul(),crArgPos(niv,$$.d));
+                    emite(EASIG,crArgEnt(1),crArgNul(),crArgPos(niv,$$.d));
                 }
                 else
                     yyerror("Los operandos de == y != deben ser del mismo tipo (entero o logico)");
@@ -470,10 +470,10 @@ expreRel
                 if ($1.t == T_ENTERO && $3.t == T_ENTERO){
                     $$.t = T_LOGICO;
                     $$.d = creaVarTemp();
-                    emite(EASIG,crArgent(0),crArgNul(),crArgPos(niv,$$.d));
+                    emite(EASIG,crArgEnt(0),crArgNul(),crArgPos(niv,$$.d));
                     emite($2,crArgPos(niv,$1.d),crArgPos(niv,$3.d),crArgEtq(si + 2));
                     emite(GOTOS,crArgNul(),crArgNul(),crArgEtq(si + 2));
-                    emite(EASIG,crArgent(1),crArgNul(),crArgPos(niv,$$.d));
+                    emite(EASIG,crArgEnt(1),crArgNul(),crArgPos(niv,$$.d));
                 }
                 else
                     yyerror("Los operandos de la comparacion deben ser enteros");

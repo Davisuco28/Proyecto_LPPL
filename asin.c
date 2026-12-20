@@ -73,13 +73,13 @@
 #include <string.h>
 #include "header.h"
 #include "libtds.h"
+#include "libgci.h"
 
 extern int yylineno;
 extern int yylex(void);
 extern int verbosidad;
 extern int verTdS;
 
-int nMain = 0;
 
 #line 85 "asin.c"
 
@@ -152,46 +152,61 @@ enum yysymbol_kind_t
   YYSYMBOL_CTE_ = 40,                      /* CTE_  */
   YYSYMBOL_YYACCEPT = 41,                  /* $accept  */
   YYSYMBOL_programa = 42,                  /* programa  */
-  YYSYMBOL_43_1 = 43,                      /* $@1  */
-  YYSYMBOL_listDecla = 44,                 /* listDecla  */
-  YYSYMBOL_decla = 45,                     /* decla  */
-  YYSYMBOL_declaVar = 46,                  /* declaVar  */
-  YYSYMBOL_const = 47,                     /* const  */
-  YYSYMBOL_tipoSimp = 48,                  /* tipoSimp  */
-  YYSYMBOL_declaFunc = 49,                 /* declaFunc  */
-  YYSYMBOL_50_2 = 50,                      /* @2  */
-  YYSYMBOL_51_3 = 51,                      /* $@3  */
-  YYSYMBOL_paramForm = 52,                 /* paramForm  */
-  YYSYMBOL_listParamForm = 53,             /* listParamForm  */
-  YYSYMBOL_bloque = 54,                    /* bloque  */
-  YYSYMBOL_declaVarLocal = 55,             /* declaVarLocal  */
-  YYSYMBOL_listInst = 56,                  /* listInst  */
-  YYSYMBOL_inst = 57,                      /* inst  */
-  YYSYMBOL_instSwitch = 58,                /* instSwitch  */
-  YYSYMBOL_Less = 59,                      /* Less  */
-  YYSYMBOL_Equal = 60,                     /* Equal  */
-  YYSYMBOL_Greater = 61,                   /* Greater  */
-  YYSYMBOL_instExpre = 62,                 /* instExpre  */
-  YYSYMBOL_instEntSal = 63,                /* instEntSal  */
-  YYSYMBOL_instSelec = 64,                 /* instSelec  */
-  YYSYMBOL_instIter = 65,                  /* instIter  */
-  YYSYMBOL_expreOP = 66,                   /* expreOP  */
-  YYSYMBOL_expre = 67,                     /* expre  */
-  YYSYMBOL_expreLogic = 68,                /* expreLogic  */
-  YYSYMBOL_expreIgual = 69,                /* expreIgual  */
-  YYSYMBOL_expreRel = 70,                  /* expreRel  */
-  YYSYMBOL_expreAd = 71,                   /* expreAd  */
-  YYSYMBOL_expreMul = 72,                  /* expreMul  */
-  YYSYMBOL_expreUna = 73,                  /* expreUna  */
-  YYSYMBOL_expreSufi = 74,                 /* expreSufi  */
-  YYSYMBOL_paramAct = 75,                  /* paramAct  */
-  YYSYMBOL_listParamAct = 76,              /* listParamAct  */
-  YYSYMBOL_opLogic = 77,                   /* opLogic  */
-  YYSYMBOL_opIgual = 78,                   /* opIgual  */
-  YYSYMBOL_opRel = 79,                     /* opRel  */
-  YYSYMBOL_opAd = 80,                      /* opAd  */
-  YYSYMBOL_opMul = 81,                     /* opMul  */
-  YYSYMBOL_opUna = 82                      /* opUna  */
+  YYSYMBOL_43_1 = 43,                      /* @1  */
+  YYSYMBOL_44_2 = 44,                      /* @2  */
+  YYSYMBOL_listDecla = 45,                 /* listDecla  */
+  YYSYMBOL_decla = 46,                     /* decla  */
+  YYSYMBOL_declaVar = 47,                  /* declaVar  */
+  YYSYMBOL_const = 48,                     /* const  */
+  YYSYMBOL_tipoSimp = 49,                  /* tipoSimp  */
+  YYSYMBOL_declaFunc = 50,                 /* declaFunc  */
+  YYSYMBOL_51_3 = 51,                      /* @3  */
+  YYSYMBOL_52_4 = 52,                      /* @4  */
+  YYSYMBOL_paramForm = 53,                 /* paramForm  */
+  YYSYMBOL_listParamForm = 54,             /* listParamForm  */
+  YYSYMBOL_bloque = 55,                    /* bloque  */
+  YYSYMBOL_declaVarLocal = 56,             /* declaVarLocal  */
+  YYSYMBOL_listInst = 57,                  /* listInst  */
+  YYSYMBOL_inst = 58,                      /* inst  */
+  YYSYMBOL_instSelec = 59,                 /* instSelec  */
+  YYSYMBOL_60_5 = 60,                      /* @5  */
+  YYSYMBOL_61_6 = 61,                      /* @6  */
+  YYSYMBOL_instIter = 62,                  /* instIter  */
+  YYSYMBOL_63_7 = 63,                      /* @7  */
+  YYSYMBOL_64_8 = 64,                      /* @8  */
+  YYSYMBOL_65_9 = 65,                      /* @9  */
+  YYSYMBOL_66_10 = 66,                     /* @10  */
+  YYSYMBOL_67_11 = 67,                     /* $@11  */
+  YYSYMBOL_instSwitch = 68,                /* instSwitch  */
+  YYSYMBOL_69_12 = 69,                     /* @12  */
+  YYSYMBOL_70_13 = 70,                     /* @13  */
+  YYSYMBOL_71_14 = 71,                     /* @14  */
+  YYSYMBOL_72_15 = 72,                     /* $@15  */
+  YYSYMBOL_73_16 = 73,                     /* @16  */
+  YYSYMBOL_74_17 = 74,                     /* $@17  */
+  YYSYMBOL_75_18 = 75,                     /* @18  */
+  YYSYMBOL_76_19 = 76,                     /* $@19  */
+  YYSYMBOL_instExpre = 77,                 /* instExpre  */
+  YYSYMBOL_instEntSal = 78,                /* instEntSal  */
+  YYSYMBOL_expreOP = 79,                   /* expreOP  */
+  YYSYMBOL_expre = 80,                     /* expre  */
+  YYSYMBOL_expreLogic = 81,                /* expreLogic  */
+  YYSYMBOL_expreIgual = 82,                /* expreIgual  */
+  YYSYMBOL_expreRel = 83,                  /* expreRel  */
+  YYSYMBOL_expreAd = 84,                   /* expreAd  */
+  YYSYMBOL_expreMul = 85,                  /* expreMul  */
+  YYSYMBOL_expreUna = 86,                  /* expreUna  */
+  YYSYMBOL_expreSufi = 87,                 /* expreSufi  */
+  YYSYMBOL_88_20 = 88,                     /* $@20  */
+  YYSYMBOL_paramAct = 89,                  /* paramAct  */
+  YYSYMBOL_listParamAct = 90,              /* listParamAct  */
+  YYSYMBOL_91_21 = 91,                     /* $@21  */
+  YYSYMBOL_opLogic = 92,                   /* opLogic  */
+  YYSYMBOL_opIgual = 93,                   /* opIgual  */
+  YYSYMBOL_opRel = 94,                     /* opRel  */
+  YYSYMBOL_opAd = 95,                      /* opAd  */
+  YYSYMBOL_opMul = 96,                     /* opMul  */
+  YYSYMBOL_opUna = 97                      /* opUna  */
 };
 typedef enum yysymbol_kind_t yysymbol_kind_t;
 
@@ -519,16 +534,16 @@ union yyalloc
 /* YYFINAL -- State number of the termination state.  */
 #define YYFINAL  3
 /* YYLAST -- Last index in YYTABLE.  */
-#define YYLAST   163
+#define YYLAST   167
 
 /* YYNTOKENS -- Number of terminals.  */
 #define YYNTOKENS  41
 /* YYNNTS -- Number of nonterminals.  */
-#define YYNNTS  42
+#define YYNNTS  57
 /* YYNRULES -- Number of rules.  */
-#define YYNRULES  84
+#define YYNRULES  99
 /* YYNSTATES -- Number of states.  */
-#define YYNSTATES  154
+#define YYNSTATES  169
 
 /* YYMAXUTOK -- Last valid token kind.  */
 #define YYMAXUTOK   295
@@ -581,15 +596,16 @@ static const yytype_int8 yytranslate[] =
 /* YYRLINE[YYN] -- Source line where rule number YYN was defined.  */
 static const yytype_int16 yyrline[] =
 {
-       0,    43,    43,    43,    51,    52,    56,    57,    61,    66,
-      73,    87,    88,    89,    93,    94,    99,   104,    98,   117,
-     118,   123,   130,   142,   152,   153,   157,   158,   162,   163,
-     164,   165,   166,   167,   171,   181,   185,   189,   193,   194,
-     198,   205,   212,   219,   226,   227,   231,   233,   248,   273,
-     275,   287,   289,   301,   303,   315,   317,   329,   331,   343,
-     345,   360,   362,   364,   375,   388,   405,   406,   411,   416,
-     424,   425,   429,   430,   434,   435,   436,   437,   441,   442,
-     446,   447,   451,   452,   453
+       0,    43,    43,    47,    43,    61,    62,    66,    67,    71,
+      76,    86,   100,   104,   109,   117,   118,   123,   128,   122,
+     162,   163,   168,   175,   187,   198,   199,   203,   204,   208,
+     209,   210,   211,   212,   213,   229,   235,   228,   256,   258,
+     263,   266,   268,   255,   295,   303,   307,   311,   313,   317,
+     319,   323,   294,   334,   335,   339,   348,   357,   358,   362,
+     364,   384,   413,   415,   441,   445,   463,   467,   485,   489,
+     504,   508,   524,   526,   558,   560,   562,   577,   596,   595,
+     620,   621,   626,   633,   632,   642,   643,   647,   648,   652,
+     653,   654,   655,   659,   660,   664,   665,   669,   670,   671
 };
 #endif
 
@@ -611,13 +627,14 @@ static const char *const yytname[] =
   "DIF_", "MAYORIGUAL_", "MENORIGUAL_", "MAYOR_", "MENOR_", "ASIG_",
   "MAS_", "MENOS_", "POR_", "DIV_", "NOT_", "PARA_", "PARC_", "CORA_",
   "CORC_", "LLAVA_", "LLAVC_", "PYC_", "COMA_", "ID_", "CTE_", "$accept",
-  "programa", "$@1", "listDecla", "decla", "declaVar", "const", "tipoSimp",
-  "declaFunc", "@2", "$@3", "paramForm", "listParamForm", "bloque",
-  "declaVarLocal", "listInst", "inst", "instSwitch", "Less", "Equal",
-  "Greater", "instExpre", "instEntSal", "instSelec", "instIter", "expreOP",
-  "expre", "expreLogic", "expreIgual", "expreRel", "expreAd", "expreMul",
-  "expreUna", "expreSufi", "paramAct", "listParamAct", "opLogic",
-  "opIgual", "opRel", "opAd", "opMul", "opUna", YY_NULLPTR
+  "programa", "@1", "@2", "listDecla", "decla", "declaVar", "const",
+  "tipoSimp", "declaFunc", "@3", "@4", "paramForm", "listParamForm",
+  "bloque", "declaVarLocal", "listInst", "inst", "instSelec", "@5", "@6",
+  "instIter", "@7", "@8", "@9", "@10", "$@11", "instSwitch", "@12", "@13",
+  "@14", "$@15", "@16", "$@17", "@18", "$@19", "instExpre", "instEntSal",
+  "expreOP", "expre", "expreLogic", "expreIgual", "expreRel", "expreAd",
+  "expreMul", "expreUna", "expreSufi", "$@20", "paramAct", "listParamAct",
+  "$@21", "opLogic", "opIgual", "opRel", "opAd", "opMul", "opUna", YY_NULLPTR
 };
 
 static const char *
@@ -627,12 +644,12 @@ yysymbol_name (yysymbol_kind_t yysymbol)
 }
 #endif
 
-#define YYPACT_NINF (-47)
+#define YYPACT_NINF (-63)
 
 #define yypact_value_is_default(Yyn) \
   ((Yyn) == YYPACT_NINF)
 
-#define YYTABLE_NINF (-1)
+#define YYTABLE_NINF (-84)
 
 #define yytable_value_is_error(Yyn) \
   0
@@ -641,22 +658,23 @@ yysymbol_name (yysymbol_kind_t yysymbol)
    STATE-NUM.  */
 static const yytype_int16 yypact[] =
 {
-     -47,     8,    82,   -47,   -47,   -47,    82,   -47,   -47,   -28,
-     -47,   -47,    28,    -4,   -27,   -47,    -2,   -47,   -47,   -47,
-      14,     4,    82,   -47,    29,    30,    41,   -47,   -47,    33,
-     -47,    82,    40,   -47,   -47,   -47,    82,   -47,    38,     0,
-      28,    50,    56,    52,    70,    75,    15,   -47,   -47,   -47,
-      15,   -47,   -47,    39,   -47,   -47,   -47,   -47,   -47,   -47,
-     -47,    77,     1,    76,    88,    78,    89,   -47,   -47,    17,
-      15,    15,    81,    83,    15,    84,    94,    53,    15,    15,
-      15,   -47,   -47,   -47,    17,   -47,   -47,    17,   -47,   -47,
-     -47,   -47,    17,   -47,   -47,    17,   -47,   -47,    17,    19,
-     -47,    97,    98,   -47,   114,    99,   104,   102,   -47,   -47,
-     -47,   101,   108,   -47,   107,    76,    88,    78,    89,   -47,
-      15,    93,    15,    93,   130,   106,   109,   -47,    15,   -47,
-     120,   113,   140,   112,   -47,    93,   137,   -47,   -47,   -47,
-      15,   -47,    93,    15,   -47,    93,   115,   -47,   -47,   121,
-     -47,   -47,    93,   -47
+     -63,     9,   -63,   -63,    16,   -63,   -63,    16,   -63,   -63,
+     -24,   -63,   -63,    31,     8,     4,   -63,    26,   -63,   -63,
+     -63,    32,    44,    16,   -63,    46,    47,    52,   -63,   -63,
+      49,   -63,    16,    59,   -63,   -63,   -63,    16,   -63,    56,
+      -4,    31,    69,    70,    65,    74,    80,    12,   -63,   -63,
+     -63,    12,   -63,   -63,    28,   -63,   -63,   -63,   -63,   -63,
+     -63,   -63,    75,    23,    10,   103,    36,    45,   -63,   -63,
+      76,    12,    12,    86,    91,    12,    94,   100,    40,    12,
+     -63,    12,   -63,   -63,   -63,    76,   -63,   -63,    76,   -63,
+     -63,   -63,   -63,    76,   -63,   -63,    76,   -63,   -63,    76,
+      27,   -63,   101,    98,   -63,   -63,   104,   105,   102,   -63,
+     -63,   -63,    12,   106,    10,   103,    36,    45,   -63,    12,
+     -63,   -63,   -63,   107,   108,   -63,   109,   110,   -63,   114,
+     112,    83,    12,   -63,   -63,   -63,   111,   -63,    12,   -63,
+     -63,   113,   130,    12,   -63,   135,   -63,   -63,   -63,    83,
+     -63,    83,   -63,   -63,   -63,    12,   136,   119,   -63,   -63,
+      83,    83,   -63,   -63,   139,   -63,    83,   117,   -63
 };
 
 /* YYDEFACT[STATE-NUM] -- Default reduction number in state STATE-NUM.
@@ -664,137 +682,143 @@ static const yytype_int16 yypact[] =
    means the default is an error.  */
 static const yytype_int8 yydefact[] =
 {
-       2,     0,     0,     1,    14,    15,     3,     4,     6,     0,
-       7,     5,    16,     0,     0,     8,     0,    12,    13,    11,
-       0,     0,    19,     9,     0,     0,     0,    20,    10,    21,
-      17,     0,     0,    22,    24,    18,    26,    25,     0,     0,
-       0,     0,     0,     0,     0,     0,     0,    82,    83,    84,
-       0,    26,    39,    63,    61,    27,    33,    29,    30,    31,
-      32,     0,    46,    49,    51,    53,    55,    57,    59,     0,
-       0,    44,     0,     0,     0,     0,     0,     0,     0,    66,
-       0,    38,    70,    71,     0,    72,    73,     0,    76,    77,
-      74,    75,     0,    78,    79,     0,    80,    81,     0,    63,
-      60,     0,     0,    45,     0,     0,     0,     0,    62,    28,
-      47,    68,     0,    67,     0,    50,    52,    54,    56,    58,
-       0,     0,     0,     0,     0,     0,     0,    23,     0,    65,
-      64,     0,     0,     0,    35,     0,     0,    40,    41,    69,
-       0,    64,     0,    44,    36,     0,     0,    48,    42,     0,
-      37,    34,     0,    43
+       2,     0,     3,     1,     0,    15,    16,     4,     5,     7,
+       0,     8,     6,    17,     0,     0,     9,     0,    13,    14,
+      12,     0,     0,    20,    10,     0,     0,     0,    21,    11,
+      22,    18,     0,     0,    23,    25,    19,    27,    26,     0,
+       0,     0,     0,     0,     0,     0,     0,     0,    97,    98,
+      99,     0,    27,    54,    76,    74,    28,    32,    33,    34,
+      30,    31,     0,    59,    62,    64,    66,    68,    70,    72,
+       0,     0,    57,     0,     0,     0,     0,     0,     0,     0,
+      78,     0,    53,    85,    86,     0,    87,    88,     0,    91,
+      92,    89,    90,     0,    93,    94,     0,    95,    96,     0,
+      76,    73,     0,     0,    58,    44,     0,     0,     0,    75,
+      29,    60,    80,     0,    63,    65,    67,    69,    71,     0,
+      35,    38,    45,     0,     0,    24,    82,     0,    81,    77,
+       0,     0,     0,    46,    55,    56,     0,    79,     0,    77,
+      36,     0,     0,     0,    61,     0,    39,    47,    84,     0,
+      40,     0,    37,    41,    48,    57,     0,     0,    49,    42,
+       0,     0,    50,    43,     0,    51,     0,     0,    52
 };
 
 /* YYPGOTO[NTERM-NUM].  */
 static const yytype_int16 yypgoto[] =
 {
-     -47,   -47,   -47,   -47,   146,   118,   142,   -19,   -47,   -47,
-     -47,   -47,   125,   -47,   -47,   110,    -8,   -47,   -47,   -47,
-     -47,   -47,   -47,   -47,   -47,    16,   -46,   -47,    73,    71,
-      68,    67,   -20,   -47,   -47,    35,   -47,   -47,   -47,   -47,
-     -47,   -47
+     -63,   -63,   -63,   -63,   -63,   147,   118,   142,   -16,   -63,
+     -63,   -63,   -63,   125,   -63,   -63,   115,   -32,   -63,   -63,
+     -63,   -63,   -63,   -63,   -63,   -63,   -63,   -63,   -63,   -63,
+     -63,   -63,   -63,   -63,   -63,   -63,   -63,   -63,     3,   -47,
+     -63,    77,    71,    67,    68,   -62,   -63,   -63,   -63,    18,
+     -63,   -63,   -63,   -63,   -63,   -63,   -63
 };
 
 /* YYDEFGOTO[NTERM-NUM].  */
 static const yytype_uint8 yydefgoto[] =
 {
-       0,     1,     2,     6,     7,     8,    54,     9,    10,    16,
-      32,    26,    27,    35,    36,    39,    55,    56,   124,   136,
-     146,    57,    58,    59,    60,   102,    61,    62,    63,    64,
-      65,    66,    67,    68,   112,   113,    84,    87,    92,    95,
-      98,    69
+       0,     1,     2,     4,     7,     8,     9,    55,    10,    11,
+      17,    33,    27,    28,    36,    37,    40,    56,    57,   131,
+     145,    58,   132,   150,   153,   155,   161,    59,   122,   133,
+     142,   151,   156,   160,   164,   166,    60,    61,   103,    62,
+      63,    64,    65,    66,    67,    68,    69,   112,   127,   128,
+     136,    85,    88,    93,    96,    99,    70
 };
 
 /* YYTABLE[YYPACT[STATE-NUM]] -- What to do in state STATE-NUM.  If
    positive, shift that token.  If negative, reduce the rule whose
    number is the opposite.  If YYTABLE_NINF, syntax error.  */
-static const yytype_uint8 yytable[] =
+static const yytype_int16 yytable[] =
 {
-      75,    17,    18,    25,    76,    17,    18,    41,     3,    42,
-      43,    12,    25,    21,    44,    45,    46,    38,    82,    83,
-      17,    18,    17,    18,   101,   103,    47,    48,   106,    22,
-      49,    50,   110,   111,   114,    51,    19,    52,    24,    53,
-      19,    47,    48,    47,    48,    49,    50,    49,    50,   100,
-      79,    23,   120,    13,    53,    19,    99,    19,    17,    18,
-      41,    14,    42,    43,    78,    15,    28,    44,    45,    29,
-      79,    31,    80,    30,   131,    34,   133,    40,   119,    47,
-      48,    70,   111,    49,    50,     4,     5,    71,    51,   109,
-      52,    72,    53,    19,   147,    85,    86,   103,    17,    18,
-      41,    73,    42,    43,    93,    94,    74,    44,    45,    88,
-      89,    90,    91,   132,    81,   134,   104,    96,    97,    47,
-      48,   107,   105,    49,    50,   123,   108,   144,    51,   121,
-      52,   125,    53,    19,   148,   122,   126,   150,   127,   128,
-     129,   130,   135,   137,   153,   140,   138,   141,   142,   143,
-     145,   151,    11,   152,    37,    20,    33,   115,   116,   149,
-     117,    77,   118,   139
+      76,    18,    19,    42,    77,    43,    44,    26,   101,     3,
+      45,    46,    47,    18,    19,    13,    26,    18,    19,     5,
+       6,    39,    48,    49,   102,   104,    50,    51,   107,    86,
+      87,    52,   111,    53,   113,    54,    20,   118,    48,    49,
+      83,    84,    50,    51,    22,    18,    19,    42,    20,    43,
+      44,    54,    20,    79,    45,    46,    14,    23,    80,    80,
+     119,    81,    94,    95,    15,   126,    48,    49,    16,    24,
+      50,    51,   130,    97,    98,    52,   110,    53,    25,    54,
+      20,    18,    19,    29,    31,   141,    30,    32,    18,    19,
+      42,   144,    43,    44,    35,    41,   126,    45,    46,   140,
+      71,    72,    48,    49,    73,    74,    50,    51,   104,    48,
+      49,    75,    82,    50,    51,   100,    20,   152,    52,   154,
+      53,   105,    54,    20,    89,    90,    91,    92,   162,   163,
+     106,   108,   109,   120,   167,   121,   123,   124,   125,   138,
+     129,   147,   137,   149,   134,   135,   139,   -83,   158,   143,
+     146,   159,   165,   168,    12,    38,    21,    34,   157,   115,
+     116,   148,   114,     0,   117,     0,     0,    78
 };
 
-static const yytype_uint8 yycheck[] =
+static const yytype_int16 yycheck[] =
 {
-      46,     5,     6,    22,    50,     5,     6,     7,     0,     9,
-      10,    39,    31,    40,    14,    15,    16,    36,    17,    18,
-       5,     6,     5,     6,    70,    71,    26,    27,    74,    31,
-      30,    31,    78,    79,    80,    35,    40,    37,    34,    39,
-      40,    26,    27,    26,    27,    30,    31,    30,    31,    69,
-      31,    37,    33,    25,    39,    40,    39,    40,     5,     6,
-       7,    33,     9,    10,    25,    37,    37,    14,    15,    39,
-      31,    38,    33,    32,   120,    35,   122,    39,    98,    26,
-      27,    31,   128,    30,    31,     3,     4,    31,    35,    36,
-      37,    39,    39,    40,   140,    19,    20,   143,     5,     6,
-       7,    31,     9,    10,    26,    27,    31,    14,    15,    21,
-      22,    23,    24,   121,    37,   123,    35,    28,    29,    26,
-      27,    37,    39,    30,    31,    11,    32,   135,    35,    32,
-      37,    32,    39,    40,   142,    37,    32,   145,    36,    38,
-      32,    34,    12,    37,   152,    25,    37,    34,     8,    37,
-      13,    36,     6,    32,    36,    13,    31,    84,    87,   143,
-      92,    51,    95,   128
+      47,     5,     6,     7,    51,     9,    10,    23,    70,     0,
+      14,    15,    16,     5,     6,    39,    32,     5,     6,     3,
+       4,    37,    26,    27,    71,    72,    30,    31,    75,    19,
+      20,    35,    79,    37,    81,    39,    40,    99,    26,    27,
+      17,    18,    30,    31,    40,     5,     6,     7,    40,     9,
+      10,    39,    40,    25,    14,    15,    25,    31,    31,    31,
+      33,    33,    26,    27,    33,   112,    26,    27,    37,    37,
+      30,    31,   119,    28,    29,    35,    36,    37,    34,    39,
+      40,     5,     6,    37,    32,   132,    39,    38,     5,     6,
+       7,   138,     9,    10,    35,    39,   143,    14,    15,   131,
+      31,    31,    26,    27,    39,    31,    30,    31,   155,    26,
+      27,    31,    37,    30,    31,    39,    40,   149,    35,   151,
+      37,    35,    39,    40,    21,    22,    23,    24,   160,   161,
+      39,    37,    32,    32,   166,    37,    32,    32,    36,    25,
+      34,    11,    32,     8,    37,    37,    34,    38,    12,    38,
+      37,    32,    13,    36,     7,    37,    14,    32,   155,    88,
+      93,   143,    85,    -1,    96,    -1,    -1,    52
 };
 
 /* YYSTOS[STATE-NUM] -- The symbol kind of the accessing symbol of
    state STATE-NUM.  */
 static const yytype_int8 yystos[] =
 {
-       0,    42,    43,     0,     3,     4,    44,    45,    46,    48,
-      49,    45,    39,    25,    33,    37,    50,     5,     6,    40,
-      47,    40,    31,    37,    34,    48,    52,    53,    37,    39,
-      32,    38,    51,    53,    35,    54,    55,    46,    48,    56,
-      39,     7,     9,    10,    14,    15,    16,    26,    27,    30,
-      31,    35,    37,    39,    47,    57,    58,    62,    63,    64,
-      65,    67,    68,    69,    70,    71,    72,    73,    74,    82,
-      31,    31,    39,    31,    31,    67,    67,    56,    25,    31,
-      33,    37,    17,    18,    77,    19,    20,    78,    21,    22,
-      23,    24,    79,    26,    27,    80,    28,    29,    81,    39,
-      73,    67,    66,    67,    35,    39,    67,    37,    32,    36,
-      67,    67,    75,    76,    67,    69,    70,    71,    72,    73,
-      33,    32,    37,    11,    59,    32,    32,    36,    38,    32,
-      34,    67,    57,    67,    57,    12,    60,    37,    37,    76,
-      25,    34,     8,    37,    57,    13,    61,    67,    57,    66,
-      57,    36,    32,    57
+       0,    42,    43,     0,    44,     3,     4,    45,    46,    47,
+      49,    50,    46,    39,    25,    33,    37,    51,     5,     6,
+      40,    48,    40,    31,    37,    34,    49,    53,    54,    37,
+      39,    32,    38,    52,    54,    35,    55,    56,    47,    49,
+      57,    39,     7,     9,    10,    14,    15,    16,    26,    27,
+      30,    31,    35,    37,    39,    48,    58,    59,    62,    68,
+      77,    78,    80,    81,    82,    83,    84,    85,    86,    87,
+      97,    31,    31,    39,    31,    31,    80,    80,    57,    25,
+      31,    33,    37,    17,    18,    92,    19,    20,    93,    21,
+      22,    23,    24,    94,    26,    27,    95,    28,    29,    96,
+      39,    86,    80,    79,    80,    35,    39,    80,    37,    32,
+      36,    80,    88,    80,    82,    83,    84,    85,    86,    33,
+      32,    37,    69,    32,    32,    36,    80,    89,    90,    34,
+      80,    60,    63,    70,    37,    37,    91,    32,    25,    34,
+      58,    80,    71,    38,    80,    61,    37,    11,    90,     8,
+      64,    72,    58,    65,    58,    66,    73,    79,    12,    32,
+      74,    67,    58,    58,    75,    13,    76,    58,    36
 };
 
 /* YYR1[RULE-NUM] -- Symbol kind of the left-hand side of rule RULE-NUM.  */
 static const yytype_int8 yyr1[] =
 {
-       0,    41,    43,    42,    44,    44,    45,    45,    46,    46,
-      46,    47,    47,    47,    48,    48,    50,    51,    49,    52,
-      52,    53,    53,    54,    55,    55,    56,    56,    57,    57,
-      57,    57,    57,    57,    58,    59,    60,    61,    62,    62,
-      63,    63,    64,    65,    66,    66,    67,    67,    67,    68,
-      68,    69,    69,    70,    70,    71,    71,    72,    72,    73,
-      73,    74,    74,    74,    74,    74,    75,    75,    76,    76,
-      77,    77,    78,    78,    79,    79,    79,    79,    80,    80,
-      81,    81,    82,    82,    82
+       0,    41,    43,    44,    42,    45,    45,    46,    46,    47,
+      47,    47,    48,    48,    48,    49,    49,    51,    52,    50,
+      53,    53,    54,    54,    55,    56,    56,    57,    57,    58,
+      58,    58,    58,    58,    58,    60,    61,    59,    63,    64,
+      65,    66,    67,    62,    69,    70,    71,    72,    73,    74,
+      75,    76,    68,    77,    77,    78,    78,    79,    79,    80,
+      80,    80,    81,    81,    82,    82,    83,    83,    84,    84,
+      85,    85,    86,    86,    87,    87,    87,    87,    88,    87,
+      89,    89,    90,    91,    90,    92,    92,    93,    93,    94,
+      94,    94,    94,    95,    95,    96,    96,    97,    97,    97
 };
 
 /* YYR2[RULE-NUM] -- Number of symbols on the right-hand side of rule RULE-NUM.  */
 static const yytype_int8 yyr2[] =
 {
-       0,     2,     0,     2,     1,     2,     1,     1,     3,     5,
-       6,     1,     1,     1,     1,     1,     0,     0,     8,     0,
-       1,     2,     4,     7,     0,     2,     0,     2,     3,     1,
-       1,     1,     1,     1,     7,     2,     2,     2,     2,     1,
-       5,     5,     7,     9,     0,     1,     1,     3,     6,     1,
-       3,     1,     3,     1,     3,     1,     3,     1,     3,     1,
-       2,     1,     3,     1,     4,     4,     0,     1,     1,     3,
-       1,     1,     1,     1,     1,     1,     1,     1,     1,     1,
-       1,     1,     1,     1,     1
+       0,     2,     0,     0,     3,     1,     2,     1,     1,     3,
+       5,     6,     1,     1,     1,     1,     1,     0,     0,     8,
+       0,     1,     2,     4,     7,     0,     2,     0,     2,     3,
+       1,     1,     1,     1,     1,     0,     0,     9,     0,     0,
+       0,     0,     0,    14,     0,     0,     0,     0,     0,     0,
+       0,     0,    18,     2,     1,     5,     5,     0,     1,     1,
+       3,     6,     1,     3,     1,     3,     1,     3,     1,     3,
+       1,     3,     1,     2,     1,     3,     1,     4,     0,     5,
+       0,     1,     1,     0,     4,     1,     1,     1,     1,     1,
+       1,     1,     1,     1,     1,     1,     1,     1,     1,     1
 };
 
 
@@ -1257,42 +1281,60 @@ yyreduce:
   YY_REDUCE_PRINT (yyn);
   switch (yyn)
     {
-  case 2: /* $@1: %empty  */
+  case 2: /* @1: %empty  */
 #line 43 "src/asin.y"
-          { niv = 0; dvar = 0; cargaContexto(niv); }
-#line 1264 "asin.c"
-    break;
-
-  case 3: /* programa: $@1 listDecla  */
-#line 45 "src/asin.y"
-          { if (nMain == 0) yyerror("No existe la funcion main");
-            else if (nMain > 1) yyerror("El programa tiene mas de un main");
+          { niv = 0; dvar = 0; cargaContexto(niv);
+            (yyval.cent) = creaLans(si);
+            emite(INCTOP, crArgNul(), crArgNul(), crArgEnt(-1));   /* talla globales: se completa al final */
           }
-#line 1272 "asin.c"
+#line 1291 "asin.c"
     break;
 
-  case 8: /* declaVar: tipoSimp ID_ PYC_  */
-#line 62 "src/asin.y"
+  case 3: /* @2: %empty  */
+#line 47 "src/asin.y"
+          { (yyval.cent) = creaLans(si);
+            emite(GOTOS, crArgNul(), crArgNul(), crArgEtq(-1));    /* salto a main: se completa al final */
+          }
+#line 1299 "asin.c"
+    break;
+
+  case 4: /* programa: @1 @2 listDecla  */
+#line 51 "src/asin.y"
+          { SIMB sim = obtTdS("main");
+            if (sim.t == T_ERROR || sim.t == T_ARRAY || sim.ref < 0)
+                yyerror("No existe la funcion main");      /* no esta, o no es una funcion */
+            else
+                completaLans((yyvsp[-1].cent), crArgEtq(sim.d));   /* sim.d = direccion de entrada de main */
+            completaLans((yyvsp[-2].cent), crArgEnt(dvar));        /* dvar = talla del segmento global */
+          }
+#line 1311 "asin.c"
+    break;
+
+  case 9: /* declaVar: tipoSimp ID_ PYC_  */
+#line 72 "src/asin.y"
           { if (!insTdS((yyvsp[-1].ident), VARIABLE, (yyvsp[-2].tipo), niv, dvar, -1))
                 yyerror("Identificador repetido");
             else dvar += TALLA_TIPO_SIMPLE;
           }
-#line 1281 "asin.c"
+#line 1320 "asin.c"
     break;
 
-  case 9: /* declaVar: tipoSimp ID_ ASIG_ const PYC_  */
-#line 67 "src/asin.y"
+  case 10: /* declaVar: tipoSimp ID_ ASIG_ const PYC_  */
+#line 77 "src/asin.y"
           { if ((yyvsp[-1].expre).t != T_ERROR && (yyvsp[-1].expre).t != (yyvsp[-4].tipo))
                 yyerror("Error de tipos en la inicializacion de la variable");
             if (!insTdS((yyvsp[-3].ident), VARIABLE, (yyvsp[-4].tipo), niv, dvar, -1))
                 yyerror("Identificador repetido");
-            else dvar += TALLA_TIPO_SIMPLE;
+            else {
+                emite(EASIG, crArgPos(niv,(yyvsp[-1].expre).d), crArgNul(), crArgPos(niv, dvar));
+                dvar += TALLA_TIPO_SIMPLE;
+            }
           }
-#line 1292 "asin.c"
+#line 1334 "asin.c"
     break;
 
-  case 10: /* declaVar: tipoSimp ID_ CORA_ CTE_ CORC_ PYC_  */
-#line 74 "src/asin.y"
+  case 11: /* declaVar: tipoSimp ID_ CORA_ CTE_ CORC_ PYC_  */
+#line 87 "src/asin.y"
           { int numelem = (yyvsp[-2].cent);
             if ((yyvsp[-2].cent) <= 0) {
                 yyerror("Talla inapropiada del array");
@@ -1303,177 +1345,332 @@ yyreduce:
                 yyerror("Identificador repetido");
             else dvar += numelem * TALLA_TIPO_SIMPLE;
           }
-#line 1307 "asin.c"
+#line 1349 "asin.c"
     break;
 
-  case 11: /* const: CTE_  */
-#line 87 "src/asin.y"
-                 { (yyval.expre).t = T_ENTERO; (yyval.expre).d = (yyvsp[0].cent); }
-#line 1313 "asin.c"
+  case 12: /* const: CTE_  */
+#line 101 "src/asin.y"
+          { (yyval.expre).t = T_ENTERO; (yyval.expre).d = creaVarTemp();
+            emite(EASIG, crArgEnt((yyvsp[0].cent)), crArgNul(), crArgPos(niv, (yyval.expre).d));
+          }
+#line 1357 "asin.c"
     break;
 
-  case 12: /* const: TRUE_  */
-#line 88 "src/asin.y"
-                 { (yyval.expre).t = T_LOGICO; (yyval.expre).d = 1; }
-#line 1319 "asin.c"
+  case 13: /* const: TRUE_  */
+#line 105 "src/asin.y"
+          { (yyval.expre).t = T_LOGICO;
+            (yyval.expre).d = creaVarTemp();
+            emite(EASIG, crArgEnt(1), crArgNul(), crArgPos(niv, (yyval.expre).d));
+          }
+#line 1366 "asin.c"
     break;
 
-  case 13: /* const: FALSE_  */
-#line 89 "src/asin.y"
-                 { (yyval.expre).t = T_LOGICO; (yyval.expre).d = 0; }
-#line 1325 "asin.c"
+  case 14: /* const: FALSE_  */
+#line 110 "src/asin.y"
+          { (yyval.expre).t = T_LOGICO;
+            (yyval.expre).d = creaVarTemp();
+            emite(EASIG, crArgEnt(0), crArgNul(), crArgPos(niv, (yyval.expre).d));
+          }
+#line 1375 "asin.c"
     break;
 
-  case 14: /* tipoSimp: INT_  */
-#line 93 "src/asin.y"
+  case 15: /* tipoSimp: INT_  */
+#line 117 "src/asin.y"
                 { (yyval.tipo) = T_ENTERO; }
-#line 1331 "asin.c"
+#line 1381 "asin.c"
     break;
 
-  case 15: /* tipoSimp: BOOL_  */
-#line 94 "src/asin.y"
+  case 16: /* tipoSimp: BOOL_  */
+#line 118 "src/asin.y"
                 { (yyval.tipo) = T_LOGICO; }
-#line 1337 "asin.c"
+#line 1387 "asin.c"
     break;
 
-  case 16: /* @2: %empty  */
-#line 99 "src/asin.y"
+  case 17: /* @3: %empty  */
+#line 123 "src/asin.y"
           { niv++; cargaContexto(niv);
-            (yyval.cent) = dvar;               /* guarda el dvar global */
+            (yyval.cent) = dvar;                 /* guarda el dvar global */
             dvar = 0;
           }
-#line 1346 "asin.c"
+#line 1396 "asin.c"
     break;
 
-  case 17: /* $@3: %empty  */
-#line 104 "src/asin.y"
-          { if (!insTdS((yyvsp[-4].ident), FUNCION, (yyvsp[-5].tipo), niv-1, -1, (yyvsp[-1].par).ref))
-                yyerror("Identificador de funcion repetido");
-            if (strcmp((yyvsp[-4].ident), "main") == 0) nMain++;
+  case 18: /* @4: %empty  */
+#line 128 "src/asin.y"
+          { /* desp de la funcion = direccion de entrada (la usara CALL) */
+            if (!insTdS((yyvsp[-4].ident), FUNCION, (yyvsp[-5].tipo), niv-1, si, (yyvsp[-1].par).ref)) {
+                if (strcmp((yyvsp[-4].ident), "main") == 0)
+                    yyerror("El programa tiene mas de un main");
+                else
+                    yyerror("Identificador de funcion repetido");
+            }
+
+            emite(PUSHFP, crArgNul(), crArgNul(), crArgNul());
+            emite(FPTOP,  crArgNul(), crArgNul(), crArgNul());
+            (yyval.cent) = creaLans(si);
+            emite(INCTOP, crArgNul(), crArgNul(), crArgEnt(-1));   /* se completa abajo */
           }
-#line 1355 "asin.c"
+#line 1414 "asin.c"
     break;
 
-  case 18: /* declaFunc: tipoSimp ID_ @2 PARA_ paramForm PARC_ $@3 bloque  */
-#line 109 "src/asin.y"
-          { if (verTdS) mostrarTdS();
+  case 19: /* declaFunc: tipoSimp ID_ @3 PARA_ paramForm PARC_ @4 bloque  */
+#line 142 "src/asin.y"
+          { /* valor de retorno: hueco justo debajo de los parametros */
+            emite(EASIG, crArgPos(niv, (yyvsp[0].expre).d), crArgNul(),
+                  crArgPos(niv, -TALLA_SEGENLACES - (yyvsp[-3].par).talla - TALLA_TIPO_SIMPLE));
+
+            emite(TOPFP, crArgNul(), crArgNul(), crArgNul());
+            emite(FPPOP, crArgNul(), crArgNul(), crArgNul());
+            if (strcmp((yyvsp[-6].ident), "main") == 0) emite(FIN, crArgNul(), crArgNul(), crArgNul());
+            else                         emite(RET, crArgNul(), crArgNul(), crArgNul());
+
+            /* dvar = locales + temporales de la funcion */
+            completaLans((yyvsp[-1].cent), crArgEnt(dvar));
+
+            if (verTdS) mostrarTdS();
             descargaContexto(niv); niv--;
-            dvar = (yyvsp[-5].cent);               /* restaura el dvar global */
+            dvar = (yyvsp[-5].cent);                 /* restaura el dvar global */
           }
-#line 1364 "asin.c"
+#line 1435 "asin.c"
     break;
 
-  case 19: /* paramForm: %empty  */
-#line 117 "src/asin.y"
+  case 20: /* paramForm: %empty  */
+#line 162 "src/asin.y"
           { (yyval.par).ref = insTdD(-1, T_VACIO); (yyval.par).talla = 0; (yyval.par).err = 0; }
-#line 1370 "asin.c"
+#line 1441 "asin.c"
     break;
 
-  case 20: /* paramForm: listParamForm  */
-#line 119 "src/asin.y"
+  case 21: /* paramForm: listParamForm  */
+#line 164 "src/asin.y"
           { (yyval.par) = (yyvsp[0].par); }
-#line 1376 "asin.c"
+#line 1447 "asin.c"
     break;
 
-  case 21: /* listParamForm: tipoSimp ID_  */
-#line 124 "src/asin.y"
+  case 22: /* listParamForm: tipoSimp ID_  */
+#line 169 "src/asin.y"
           { (yyval.par).ref = insTdD(-1, (yyvsp[-1].tipo));
             (yyval.par).talla = TALLA_TIPO_SIMPLE; (yyval.par).err = 0;
             if (!insTdS((yyvsp[0].ident), PARAMETRO, (yyvsp[-1].tipo), niv,
                         -TALLA_SEGENLACES - (yyval.par).talla, -1))
                 yyerror("Identificador de parametro repetido");
           }
-#line 1387 "asin.c"
+#line 1458 "asin.c"
     break;
 
-  case 22: /* listParamForm: tipoSimp ID_ COMA_ listParamForm  */
-#line 131 "src/asin.y"
+  case 23: /* listParamForm: tipoSimp ID_ COMA_ listParamForm  */
+#line 176 "src/asin.y"
           { (yyval.par).ref = insTdD((yyvsp[0].par).ref, (yyvsp[-3].tipo));
             (yyval.par).talla = (yyvsp[0].par).talla + TALLA_TIPO_SIMPLE; (yyval.par).err = 0;
             if (!insTdS((yyvsp[-2].ident), PARAMETRO, (yyvsp[-3].tipo), niv,
                         -TALLA_SEGENLACES - (yyval.par).talla, -1))
                 yyerror("Identificador de parametro repetido");
           }
-#line 1398 "asin.c"
+#line 1469 "asin.c"
     break;
 
-  case 23: /* bloque: LLAVA_ declaVarLocal listInst RETURN_ expre PYC_ LLAVC_  */
-#line 143 "src/asin.y"
+  case 24: /* bloque: LLAVA_ declaVarLocal listInst RETURN_ expre PYC_ LLAVC_  */
+#line 188 "src/asin.y"
           { INF inf = obtTdD(-1);
             if (inf.tipo == T_ERROR)
                 yyerror("Error en la declaracion de la funcion");
             else if ((yyvsp[-2].expre).t != T_ERROR && inf.tipo != (yyvsp[-2].expre).t)
                 yyerror("Error de tipos en el 'return'");
+            (yyval.expre) = (yyvsp[-2].expre);                         /* sube t y d de la expresion del return */
           }
-#line 1409 "asin.c"
+#line 1481 "asin.c"
     break;
 
-  case 34: /* instSwitch: SWITCH_ ID_ LLAVA_ Less Equal Greater LLAVC_  */
-#line 172 "src/asin.y"
-          { SIMB sim = obtTdS((yyvsp[-5].ident));
+  case 35: /* @5: %empty  */
+#line 229 "src/asin.y"
+          { if ((yyvsp[-1].expre).t != T_ERROR && (yyvsp[-1].expre).t != T_LOGICO)
+                yyerror("La condicion del if debe ser de tipo logico (bool)");
+            (yyval.cent) = creaLans(si);
+            emite(EIGUAL, crArgPos(niv, (yyvsp[-1].expre).d), crArgEnt(0), crArgEtq(-1));
+          }
+#line 1491 "asin.c"
+    break;
+
+  case 36: /* @6: %empty  */
+#line 235 "src/asin.y"
+          { (yyval.cent) = creaLans(si);
+            emite(GOTOS, crArgNul(), crArgNul(), crArgEtq(-1));
+            completaLans((yyvsp[-1].cent), crArgEtq(si));     /* salto falso -> else */
+          }
+#line 1500 "asin.c"
+    break;
+
+  case 37: /* instSelec: IF_ PARA_ expre PARC_ @5 inst @6 ELSE_ inst  */
+#line 240 "src/asin.y"
+          { completaLans((yyvsp[-2].cent), crArgEtq(si));     /* fin del then -> fin */
+          }
+#line 1507 "asin.c"
+    break;
+
+  case 38: /* @7: %empty  */
+#line 256 "src/asin.y"
+          { (yyval.cent) = si; }
+#line 1513 "asin.c"
+    break;
+
+  case 39: /* @8: %empty  */
+#line 258 "src/asin.y"
+          { if ((yyvsp[-1].expre).t != T_ERROR && (yyvsp[-1].expre).t != T_LOGICO)
+                yyerror("La condicion de control del for debe ser de tipo logico (bool)");
+            (yyval.cent) = creaLans(si);                  /* $8: salida del for  */
+            emite(EIGUAL, crArgPos(niv, (yyvsp[-1].expre).d), crArgEnt(0), crArgEtq(-1));
+          }
+#line 1523 "asin.c"
+    break;
+
+  case 40: /* @9: %empty  */
+#line 263 "src/asin.y"
+          { (yyval.cent) = creaLans(si);                  /* $9: salto al cuerpo */
+            emite(GOTOS, crArgNul(), crArgNul(), crArgEtq(-1));
+          }
+#line 1531 "asin.c"
+    break;
+
+  case 41: /* @10: %empty  */
+#line 266 "src/asin.y"
+          { (yyval.cent) = si; }
+#line 1537 "asin.c"
+    break;
+
+  case 42: /* $@11: %empty  */
+#line 268 "src/asin.y"
+          { emite(GOTOS, crArgNul(), crArgNul(), crArgEtq((yyvsp[-7].cent)));  /* -> COND */
+            completaLans((yyvsp[-3].cent), crArgEtq(si));     /* salto -> CUERPO     */
+          }
+#line 1545 "asin.c"
+    break;
+
+  case 43: /* instIter: FOR_ PARA_ expreOP PYC_ @7 expre PYC_ @8 @9 @10 expreOP PARC_ $@11 inst  */
+#line 272 "src/asin.y"
+          { if ((yyvsp[-11].expre).t != T_ERROR && (yyvsp[-11].expre).t != T_VACIO &&
+                (yyvsp[-11].expre).t != T_ENTERO && (yyvsp[-11].expre).t != T_LOGICO)
+                yyerror("La expresion inicial del 'for' debe ser de tipo simple");
+            if ((yyvsp[-3].expre).t != T_ERROR && (yyvsp[-3].expre).t != T_VACIO &&
+                (yyvsp[-3].expre).t != T_ENTERO && (yyvsp[-3].expre).t != T_LOGICO)
+                yyerror("La expresion final del 'for' debe ser de tipo simple");
+            emite(GOTOS, crArgNul(), crArgNul(), crArgEtq((yyvsp[-4].cent)));   /* -> INC */
+            completaLans((yyvsp[-6].cent), crArgEtq(si));     /* salida del for -> FIN */
+          }
+#line 1559 "asin.c"
+    break;
+
+  case 44: /* @12: %empty  */
+#line 295 "src/asin.y"
+          { SIMB sim = obtTdS((yyvsp[-1].ident));
             if (sim.t == T_ERROR)
                 yyerror("Objeto no declarado");
             else if (sim.t != T_ENTERO || sim.ref >= 0)
                 yyerror("El selector del SWITCH debe ser una variable de tipo entero");
+            (yyval.cent) = creaLans(si);                                        /* $4 */
+            emite(EMEN, crArgPos(sim.n, sim.d), crArgEnt(0), crArgEtq(-1));
           }
-#line 1420 "asin.c"
+#line 1572 "asin.c"
     break;
 
-  case 40: /* instEntSal: READ_ PARA_ ID_ PARC_ PYC_  */
-#line 199 "src/asin.y"
+  case 45: /* @13: %empty  */
+#line 303 "src/asin.y"
+          { SIMB sim = obtTdS((yyvsp[-2].ident));
+            (yyval.cent) = creaLans(si);                                        /* $5 */
+            emite(EIGUAL, crArgPos(sim.n, sim.d), crArgEnt(0), crArgEtq(-1));
+          }
+#line 1581 "asin.c"
+    break;
+
+  case 46: /* @14: %empty  */
+#line 307 "src/asin.y"
+          { (yyval.cent) = creaLans(si);                                        /* $6 */
+            emite(GOTOS, crArgNul(), crArgNul(), crArgEtq(-1));
+          }
+#line 1589 "asin.c"
+    break;
+
+  case 47: /* $@15: %empty  */
+#line 311 "src/asin.y"
+          { completaLans((yyvsp[-3].cent), crArgEtq(si)); }
+#line 1595 "asin.c"
+    break;
+
+  case 48: /* @16: %empty  */
+#line 313 "src/asin.y"
+          { (yyval.cent) = creaLans(si);                                        /* $10 */
+            emite(GOTOS, crArgNul(), crArgNul(), crArgEtq(-1));
+          }
+#line 1603 "asin.c"
+    break;
+
+  case 49: /* $@17: %empty  */
+#line 317 "src/asin.y"
+          { completaLans((yyvsp[-6].cent), crArgEtq(si)); }
+#line 1609 "asin.c"
+    break;
+
+  case 50: /* @18: %empty  */
+#line 319 "src/asin.y"
+          { (yyval.cent) = fusionaLans((yyvsp[-3].cent), creaLans(si));                /* $14 */
+            emite(GOTOS, crArgNul(), crArgNul(), crArgEtq(-1));
+          }
+#line 1617 "asin.c"
+    break;
+
+  case 51: /* $@19: %empty  */
+#line 323 "src/asin.y"
+          { completaLans((yyvsp[-9].cent), crArgEtq(si)); }
+#line 1623 "asin.c"
+    break;
+
+  case 52: /* instSwitch: SWITCH_ ID_ LLAVA_ @12 @13 @14 LESS_ $@15 inst @16 EQUAL_ $@17 inst @18 GREATER_ $@19 inst LLAVC_  */
+#line 326 "src/asin.y"
+          { completaLans((yyvsp[-4].cent), crArgEtq(si)); }
+#line 1629 "asin.c"
+    break;
+
+  case 55: /* instEntSal: READ_ PARA_ ID_ PARC_ PYC_  */
+#line 340 "src/asin.y"
           { SIMB sim = obtTdS((yyvsp[-2].ident));
             if (sim.t == T_ERROR)
                 yyerror("Objeto no declarado");
             else if (sim.t != T_ENTERO || sim.ref >= 0)
                 yyerror("La instruccion read requiere una variable de tipo entero");
+            else
+                emite(EREAD, crArgNul(), crArgNul(), crArgPos(sim.n, sim.d));
           }
-#line 1431 "asin.c"
+#line 1642 "asin.c"
     break;
 
-  case 41: /* instEntSal: PRINT_ PARA_ expre PARC_ PYC_  */
-#line 206 "src/asin.y"
+  case 56: /* instEntSal: PRINT_ PARA_ expre PARC_ PYC_  */
+#line 349 "src/asin.y"
           { if ((yyvsp[-2].expre).t != T_ERROR && (yyvsp[-2].expre).t != T_ENTERO)
                 yyerror("La instruccion print requiere una expresion de tipo entero");
+            else if ((yyvsp[-2].expre).t != T_ERROR)
+                emite(EWRITE, crArgNul(), crArgNul(), crArgPos(niv, (yyvsp[-2].expre).d));
           }
-#line 1439 "asin.c"
+#line 1652 "asin.c"
     break;
 
-  case 42: /* instSelec: IF_ PARA_ expre PARC_ inst ELSE_ inst  */
-#line 213 "src/asin.y"
-          { if ((yyvsp[-4].expre).t != T_ERROR && (yyvsp[-4].expre).t != T_LOGICO)
-                yyerror("La condicion del if debe ser de tipo logico (bool)");
-          }
-#line 1447 "asin.c"
-    break;
-
-  case 43: /* instIter: FOR_ PARA_ expreOP PYC_ expre PYC_ expreOP PARC_ inst  */
-#line 220 "src/asin.y"
-          { if ((yyvsp[-4].expre).t != T_ERROR && (yyvsp[-4].expre).t != T_LOGICO)
-                yyerror("La condicion de control del for debe ser de tipo logico (bool)");
-          }
-#line 1455 "asin.c"
-    break;
-
-  case 44: /* expreOP: %empty  */
-#line 226 "src/asin.y"
+  case 57: /* expreOP: %empty  */
+#line 357 "src/asin.y"
                        { (yyval.expre).t = T_VACIO; (yyval.expre).d = 0; }
-#line 1461 "asin.c"
+#line 1658 "asin.c"
     break;
 
-  case 45: /* expreOP: expre  */
-#line 227 "src/asin.y"
+  case 58: /* expreOP: expre  */
+#line 358 "src/asin.y"
                        { (yyval.expre) = (yyvsp[0].expre); }
-#line 1467 "asin.c"
+#line 1664 "asin.c"
     break;
 
-  case 46: /* expre: expreLogic  */
-#line 232 "src/asin.y"
+  case 59: /* expre: expreLogic  */
+#line 363 "src/asin.y"
           { (yyval.expre) = (yyvsp[0].expre); }
-#line 1473 "asin.c"
+#line 1670 "asin.c"
     break;
 
-  case 47: /* expre: ID_ ASIG_ expre  */
-#line 234 "src/asin.y"
+  case 60: /* expre: ID_ ASIG_ expre  */
+#line 365 "src/asin.y"
           { SIMB sim = obtTdS((yyvsp[-2].ident));
             (yyval.expre).t = T_ERROR; (yyval.expre).d = 0;
             if (sim.t == T_ERROR)
@@ -1485,14 +1682,19 @@ yyreduce:
             else if ((yyvsp[0].expre).t != T_ERROR) {
                 if (sim.t != (yyvsp[0].expre).t)
                     yyerror("Error de tipos en la asignacion");
-                else (yyval.expre).t = sim.t;
+                else {
+                    (yyval.expre).t = sim.t;
+                    emite(EASIG, crArgPos(niv, (yyvsp[0].expre).d), crArgNul(), crArgPos(sim.n, sim.d));
+                    (yyval.expre).d = creaVarTemp();
+                    emite(EASIG, crArgPos(sim.n, sim.d), crArgNul(), crArgPos(niv, (yyval.expre).d));
+                }
             }
           }
-#line 1492 "asin.c"
+#line 1694 "asin.c"
     break;
 
-  case 48: /* expre: ID_ CORA_ expre CORC_ ASIG_ expre  */
-#line 249 "src/asin.y"
+  case 61: /* expre: ID_ CORA_ expre CORC_ ASIG_ expre  */
+#line 385 "src/asin.y"
           { SIMB sim = obtTdS((yyvsp[-5].ident));
             (yyval.expre).t = T_ERROR; (yyval.expre).d = 0;
             if (sim.t == T_ERROR)
@@ -1510,144 +1712,206 @@ yyreduce:
                     yyerror("El tipo de la expresion no coincide con el del array");
                     ok = 0;
                 }
-                if (ok && (yyvsp[-3].expre).t != T_ERROR && (yyvsp[0].expre).t != T_ERROR)
+                if (ok && (yyvsp[-3].expre).t != T_ERROR && (yyvsp[0].expre).t != T_ERROR) {
                     (yyval.expre).t = dim.telem;
+                    emite(EVA, crArgPos(sim.n, sim.d), crArgPos(niv, (yyvsp[-3].expre).d), crArgPos(niv, (yyvsp[0].expre).d));
+                    (yyval.expre).d = creaVarTemp();
+                    emite(EASIG, crArgPos(niv, (yyvsp[0].expre).d), crArgNul(), crArgPos(niv, (yyval.expre).d));
+                }
             }
           }
-#line 1518 "asin.c"
+#line 1724 "asin.c"
     break;
 
-  case 49: /* expreLogic: expreIgual  */
-#line 274 "src/asin.y"
+  case 62: /* expreLogic: expreIgual  */
+#line 414 "src/asin.y"
           { (yyval.expre) = (yyvsp[0].expre); }
-#line 1524 "asin.c"
+#line 1730 "asin.c"
     break;
 
-  case 50: /* expreLogic: expreLogic opLogic expreIgual  */
-#line 276 "src/asin.y"
+  case 63: /* expreLogic: expreLogic opLogic expreIgual  */
+#line 416 "src/asin.y"
           { (yyval.expre).t = T_ERROR; (yyval.expre).d = 0;
             if ((yyvsp[-2].expre).t != T_ERROR && (yyvsp[0].expre).t != T_ERROR) {
-                if ((yyvsp[-2].expre).t == T_LOGICO && (yyvsp[0].expre).t == T_LOGICO)
+                if ((yyvsp[-2].expre).t == T_LOGICO && (yyvsp[0].expre).t == T_LOGICO){
                     (yyval.expre).t = T_LOGICO;
-                else
+                    (yyval.expre).d = creaVarTemp();
+                    if ((yyvsp[-1].cent) == AND_) {
+                        emite(EASIG, crArgEnt(0), crArgNul(), crArgPos(niv, (yyval.expre).d));
+                        emite(EIGUAL, crArgPos(niv, (yyvsp[-2].expre).d), crArgEnt(0), crArgEtq(si + 3));
+                        emite(EIGUAL, crArgPos(niv, (yyvsp[0].expre).d), crArgEnt(0), crArgEtq(si + 2));
+                        emite(EASIG, crArgEnt(1), crArgNul(), crArgPos(niv, (yyval.expre).d));
+                    } else {
+                        emite(EASIG, crArgEnt(1), crArgNul(), crArgPos(niv, (yyval.expre).d));
+                        emite(EDIST, crArgPos(niv, (yyvsp[-2].expre).d), crArgEnt(0), crArgEtq(si + 3));
+                        emite(EDIST, crArgPos(niv, (yyvsp[0].expre).d), crArgEnt(0), crArgEtq(si + 2));
+                        emite(EASIG, crArgEnt(0), crArgNul(), crArgPos(niv, (yyval.expre).d));
+                    }
+                }
+                else{
                     yyerror("Los operandos de && y || deben ser logicos");
+                }
             }
           }
-#line 1537 "asin.c"
+#line 1757 "asin.c"
     break;
 
-  case 51: /* expreIgual: expreRel  */
-#line 288 "src/asin.y"
-          { (yyval.expre) = (yyvsp[0].expre); }
-#line 1543 "asin.c"
+  case 64: /* expreIgual: expreRel  */
+#line 442 "src/asin.y"
+          { (yyval.expre) = (yyvsp[0].expre);
+            (yyval.expre).d = (yyvsp[0].expre).d;
+          }
+#line 1765 "asin.c"
     break;
 
-  case 52: /* expreIgual: expreIgual opIgual expreRel  */
-#line 290 "src/asin.y"
+  case 65: /* expreIgual: expreIgual opIgual expreRel  */
+#line 446 "src/asin.y"
           { (yyval.expre).t = T_ERROR; (yyval.expre).d = 0;
             if ((yyvsp[-2].expre).t != T_ERROR && (yyvsp[0].expre).t != T_ERROR) {
-                if ((yyvsp[-2].expre).t == (yyvsp[0].expre).t && ((yyvsp[-2].expre).t == T_ENTERO || (yyvsp[-2].expre).t == T_LOGICO))
+                if ((yyvsp[-2].expre).t == (yyvsp[0].expre).t && ((yyvsp[-2].expre).t == T_ENTERO || (yyvsp[-2].expre).t == T_LOGICO)){
                     (yyval.expre).t = T_LOGICO;
+                    (yyval.expre).d = creaVarTemp();
+                    emite(EASIG,crArgEnt(0),crArgNul(),crArgPos(niv,(yyval.expre).d));
+                    emite((yyvsp[-1].cent),crArgPos(niv,(yyvsp[-2].expre).d),crArgPos(niv,(yyvsp[0].expre).d),crArgEtq(si + 2));
+                    emite(GOTOS,crArgNul(),crArgNul(),crArgEtq(si + 2));
+                    emite(EASIG,crArgEnt(1),crArgNul(),crArgPos(niv,(yyval.expre).d));
+                }
                 else
                     yyerror("Los operandos de == y != deben ser del mismo tipo (entero o logico)");
             }
           }
-#line 1556 "asin.c"
+#line 1784 "asin.c"
     break;
 
-  case 53: /* expreRel: expreAd  */
-#line 302 "src/asin.y"
-          { (yyval.expre) = (yyvsp[0].expre); }
-#line 1562 "asin.c"
+  case 66: /* expreRel: expreAd  */
+#line 464 "src/asin.y"
+          { (yyval.expre) = (yyvsp[0].expre);
+            (yyval.expre).d = (yyvsp[0].expre).d;
+          }
+#line 1792 "asin.c"
     break;
 
-  case 54: /* expreRel: expreRel opRel expreAd  */
-#line 304 "src/asin.y"
+  case 67: /* expreRel: expreRel opRel expreAd  */
+#line 468 "src/asin.y"
           { (yyval.expre).t = T_ERROR; (yyval.expre).d = 0;
             if ((yyvsp[-2].expre).t != T_ERROR && (yyvsp[0].expre).t != T_ERROR) {
-                if ((yyvsp[-2].expre).t == T_ENTERO && (yyvsp[0].expre).t == T_ENTERO)
+                if ((yyvsp[-2].expre).t == T_ENTERO && (yyvsp[0].expre).t == T_ENTERO){
                     (yyval.expre).t = T_LOGICO;
+                    (yyval.expre).d = creaVarTemp();
+                    emite(EASIG,crArgEnt(0),crArgNul(),crArgPos(niv,(yyval.expre).d));
+                    emite((yyvsp[-1].cent),crArgPos(niv,(yyvsp[-2].expre).d),crArgPos(niv,(yyvsp[0].expre).d),crArgEtq(si + 2));
+                    emite(GOTOS,crArgNul(),crArgNul(),crArgEtq(si + 2));
+                    emite(EASIG,crArgEnt(1),crArgNul(),crArgPos(niv,(yyval.expre).d));
+                }
                 else
                     yyerror("Los operandos de la comparacion deben ser enteros");
             }
           }
-#line 1575 "asin.c"
+#line 1811 "asin.c"
     break;
 
-  case 55: /* expreAd: expreMul  */
-#line 316 "src/asin.y"
-          { (yyval.expre) = (yyvsp[0].expre); }
-#line 1581 "asin.c"
+  case 68: /* expreAd: expreMul  */
+#line 486 "src/asin.y"
+          { (yyval.expre) = (yyvsp[0].expre);
+            (yyval.expre).d = (yyvsp[0].expre).d;
+          }
+#line 1819 "asin.c"
     break;
 
-  case 56: /* expreAd: expreAd opAd expreMul  */
-#line 318 "src/asin.y"
+  case 69: /* expreAd: expreAd opAd expreMul  */
+#line 490 "src/asin.y"
           { (yyval.expre).t = T_ERROR; (yyval.expre).d = 0;
             if ((yyvsp[-2].expre).t != T_ERROR && (yyvsp[0].expre).t != T_ERROR) {
                 if ((yyvsp[-2].expre).t == T_ENTERO && (yyvsp[0].expre).t == T_ENTERO)
                     (yyval.expre).t = T_ENTERO;
                 else
                     yyerror("Los operandos de + y - deben ser enteros");
+
+            (yyval.expre).d = creaVarTemp();
+            emite((yyvsp[-1].cent),crArgPos(niv,(yyvsp[-2].expre).d),crArgPos(niv,(yyvsp[0].expre).d),crArgPos(niv,(yyval.expre).d));
             }
           }
-#line 1594 "asin.c"
+#line 1835 "asin.c"
     break;
 
-  case 57: /* expreMul: expreUna  */
-#line 330 "src/asin.y"
-          { (yyval.expre) = (yyvsp[0].expre); }
-#line 1600 "asin.c"
+  case 70: /* expreMul: expreUna  */
+#line 505 "src/asin.y"
+          { (yyval.expre) = (yyvsp[0].expre);
+            (yyval.expre).d = (yyvsp[0].expre).d;
+          }
+#line 1843 "asin.c"
     break;
 
-  case 58: /* expreMul: expreMul opMul expreUna  */
-#line 332 "src/asin.y"
+  case 71: /* expreMul: expreMul opMul expreUna  */
+#line 509 "src/asin.y"
           { (yyval.expre).t = T_ERROR; (yyval.expre).d = 0;
             if ((yyvsp[-2].expre).t != T_ERROR && (yyvsp[0].expre).t != T_ERROR) {
                 if ((yyvsp[-2].expre).t == T_ENTERO && (yyvsp[0].expre).t == T_ENTERO)
                     (yyval.expre).t = T_ENTERO;
                 else
                     yyerror("Los operandos de * y / deben ser enteros");
+
+            (yyval.expre).d = creaVarTemp();
+            emite((yyvsp[-1].cent),crArgPos(niv,(yyvsp[-2].expre).d),crArgPos(niv,(yyvsp[0].expre).d),crArgPos(niv,(yyval.expre).d));
+
             }
           }
-#line 1613 "asin.c"
+#line 1860 "asin.c"
     break;
 
-  case 59: /* expreUna: expreSufi  */
-#line 344 "src/asin.y"
+  case 72: /* expreUna: expreSufi  */
+#line 525 "src/asin.y"
           { (yyval.expre) = (yyvsp[0].expre); }
-#line 1619 "asin.c"
+#line 1866 "asin.c"
     break;
 
-  case 60: /* expreUna: opUna expreUna  */
-#line 346 "src/asin.y"
+  case 73: /* expreUna: opUna expreUna  */
+#line 527 "src/asin.y"
           { (yyval.expre).t = T_ERROR; (yyval.expre).d = 0;
             if ((yyvsp[0].expre).t != T_ERROR) {
-                if ((yyvsp[-1].cent) == 3) {                      /* NOT */
-                    if ((yyvsp[0].expre).t == T_LOGICO) (yyval.expre).t = T_LOGICO;
-                    else yyerror("El operador ! requiere un operando logico");
+                if ((yyvsp[-1].cent) == 3) {                      /* NOT '!' */
+                    if ((yyvsp[0].expre).t == T_LOGICO) {
+                        (yyval.expre).t = T_LOGICO;
+                        (yyval.expre).d = creaVarTemp();
+                        /* Si $2 == 0 -> resultado 1; si $2 != 0 -> resultado 0 */
+                        emite(EASIG, crArgEnt(1), crArgNul(), crArgPos(niv, (yyval.expre).d));
+                        emite(EIGUAL, crArgPos(niv, (yyvsp[0].expre).d), crArgEnt(0), crArgEtq(si + 2));
+                        emite(EASIG, crArgEnt(0), crArgNul(), crArgPos(niv, (yyval.expre).d));
+                    } else {
+                        yyerror("El operador ! requiere un operando logico");
+                    }
                 } else {                            /* + y - unarios */
-                    if ((yyvsp[0].expre).t == T_ENTERO) (yyval.expre).t = T_ENTERO;
-                    else yyerror("Los operadores unarios + y - requieren un operando entero");
+                    if ((yyvsp[0].expre).t == T_ENTERO) {
+                        (yyval.expre).t = T_ENTERO;
+                        (yyval.expre).d = creaVarTemp();
+                        if ((yyvsp[-1].cent) == 1) {              /* '+' unario */
+                            emite(EASIG, crArgPos(niv, (yyvsp[0].expre).d), crArgNul(), crArgPos(niv, (yyval.expre).d));
+                        } else {                    /* '-' unario */
+                            emite(ESIG, crArgPos(niv, (yyvsp[0].expre).d), crArgNul(), crArgPos(niv, (yyval.expre).d));
+                        }
+                    } else {
+                        yyerror("Los operadores unarios + y - requieren un operando entero");
+                    }
                 }
             }
           }
-#line 1635 "asin.c"
+#line 1899 "asin.c"
     break;
 
-  case 61: /* expreSufi: const  */
-#line 361 "src/asin.y"
+  case 74: /* expreSufi: const  */
+#line 559 "src/asin.y"
           { (yyval.expre) = (yyvsp[0].expre); }
-#line 1641 "asin.c"
+#line 1905 "asin.c"
     break;
 
-  case 62: /* expreSufi: PARA_ expre PARC_  */
-#line 363 "src/asin.y"
+  case 75: /* expreSufi: PARA_ expre PARC_  */
+#line 561 "src/asin.y"
           { (yyval.expre) = (yyvsp[-1].expre); }
-#line 1647 "asin.c"
+#line 1911 "asin.c"
     break;
 
-  case 63: /* expreSufi: ID_  */
-#line 365 "src/asin.y"
+  case 76: /* expreSufi: ID_  */
+#line 563 "src/asin.y"
           { SIMB sim = obtTdS((yyvsp[0].ident));
             (yyval.expre).t = T_ERROR; (yyval.expre).d = 0;
             if (sim.t == T_ERROR)
@@ -1656,13 +1920,17 @@ yyreduce:
                 yyerror("Un array debe usarse con indice");
             else if (sim.ref >= 0)
                 yyerror("Una funcion no puede usarse como variable");
-            else (yyval.expre).t = sim.t;
+            else {
+                (yyval.expre).t = sim.t;
+                (yyval.expre).d = creaVarTemp();
+                emite(EASIG, crArgPos(sim.n, sim.d), crArgNul(), crArgPos(niv, (yyval.expre).d));
+            }
           }
-#line 1662 "asin.c"
+#line 1930 "asin.c"
     break;
 
-  case 64: /* expreSufi: ID_ CORA_ expre CORC_  */
-#line 376 "src/asin.y"
+  case 77: /* expreSufi: ID_ CORA_ expre CORC_  */
+#line 578 "src/asin.y"
           { SIMB sim = obtTdS((yyvsp[-3].ident));
             (yyval.expre).t = T_ERROR; (yyval.expre).d = 0;
             if (sim.t == T_ERROR)
@@ -1670,17 +1938,28 @@ yyreduce:
             else if (sim.t != T_ARRAY)
                 yyerror("La variable debe ser de tipo array");
             else {
+                DIM dim = obtTdA(sim.ref);
                 if ((yyvsp[-1].expre).t != T_ERROR && (yyvsp[-1].expre).t != T_ENTERO)
                     yyerror("El indice del array debe ser entero");
-                (yyval.expre).t = obtTdA(sim.ref).telem;
+                (yyval.expre).t = dim.telem;
+                if ((yyvsp[-1].expre).t != T_ERROR) {
+                    (yyval.expre).d = creaVarTemp();
+                    emite(EAV, crArgPos(sim.n, sim.d), crArgPos(niv, (yyvsp[-1].expre).d), crArgPos(niv, (yyval.expre).d));
+                }
             }
           }
-#line 1679 "asin.c"
+#line 1952 "asin.c"
     break;
 
-  case 65: /* expreSufi: ID_ PARA_ paramAct PARC_  */
-#line 389 "src/asin.y"
-          { SIMB sim = obtTdS((yyvsp[-3].ident));
+  case 78: /* $@20: %empty  */
+#line 596 "src/asin.y"
+          { emite(EPUSH, crArgNul(), crArgNul(), crArgEnt(0)); }
+#line 1958 "asin.c"
+    break;
+
+  case 79: /* expreSufi: ID_ PARA_ $@20 paramAct PARC_  */
+#line 598 "src/asin.y"
+          { SIMB sim = obtTdS((yyvsp[-4].ident));
             (yyval.expre).t = T_ERROR; (yyval.expre).d = 0;
             if (sim.t == T_ERROR)
                 yyerror("Objeto no declarado");
@@ -1689,62 +1968,147 @@ yyreduce:
             else if (!(yyvsp[-1].par).err) {
                 if (!cmpDom(sim.ref, (yyvsp[-1].par).ref))
                     yyerror("En el dominio de los parametros actuales");
-                else (yyval.expre).t = obtTdD(sim.ref).tipo;   /* tipo del rango de la funcion */
+                else {
+                    (yyval.expre).t = obtTdD(sim.ref).tipo;
+                    emite(CALL,   crArgNul(), crArgNul(), crArgEtq(sim.d));
+                    emite(DECTOP, crArgNul(), crArgNul(), crArgEnt((yyvsp[-1].par).talla));
+                    (yyval.expre).d = creaVarTemp();
+                    emite(EPOP,   crArgNul(), crArgNul(), crArgPos(niv, (yyval.expre).d));
+                }
             }
           }
-#line 1696 "asin.c"
+#line 1981 "asin.c"
     break;
 
-  case 66: /* paramAct: %empty  */
-#line 405 "src/asin.y"
+  case 80: /* paramAct: %empty  */
+#line 620 "src/asin.y"
           { (yyval.par).ref = insTdD(-1, T_VACIO); (yyval.par).talla = 0; (yyval.par).err = 0; }
-#line 1702 "asin.c"
+#line 1987 "asin.c"
     break;
 
-  case 67: /* paramAct: listParamAct  */
-#line 407 "src/asin.y"
+  case 81: /* paramAct: listParamAct  */
+#line 622 "src/asin.y"
           { (yyval.par) = (yyvsp[0].par); }
-#line 1708 "asin.c"
+#line 1993 "asin.c"
     break;
 
-  case 68: /* listParamAct: expre  */
-#line 412 "src/asin.y"
-          { (yyval.par).ref = insTdD(-1, (yyvsp[0].expre).t);
+  case 82: /* listParamAct: expre  */
+#line 627 "src/asin.y"
+          { emite(EPUSH, crArgNul(), crArgNul(), crArgPos(niv, (yyvsp[0].expre).d));
+            (yyval.par).ref = insTdD(-1, (yyvsp[0].expre).t);
             (yyval.par).talla = TALLA_TIPO_SIMPLE;
             (yyval.par).err = ((yyvsp[0].expre).t == T_ERROR);
           }
-#line 1717 "asin.c"
+#line 2003 "asin.c"
     break;
 
-  case 69: /* listParamAct: expre COMA_ listParamAct  */
-#line 417 "src/asin.y"
-          { (yyval.par).ref = insTdD((yyvsp[0].par).ref, (yyvsp[-2].expre).t);
+  case 83: /* $@21: %empty  */
+#line 633 "src/asin.y"
+          { emite(EPUSH, crArgNul(), crArgNul(), crArgPos(niv, (yyvsp[0].expre).d)); }
+#line 2009 "asin.c"
+    break;
+
+  case 84: /* listParamAct: expre $@21 COMA_ listParamAct  */
+#line 635 "src/asin.y"
+          { (yyval.par).ref = insTdD((yyvsp[0].par).ref, (yyvsp[-3].expre).t);
             (yyval.par).talla = (yyvsp[0].par).talla + TALLA_TIPO_SIMPLE;
-            (yyval.par).err = ((yyvsp[-2].expre).t == T_ERROR) || (yyvsp[0].par).err;
+            (yyval.par).err = ((yyvsp[-3].expre).t == T_ERROR) || (yyvsp[0].par).err;
           }
-#line 1726 "asin.c"
+#line 2018 "asin.c"
     break;
 
-  case 82: /* opUna: MAS_  */
-#line 451 "src/asin.y"
+  case 85: /* opLogic: AND_  */
+#line 642 "src/asin.y"
+               { (yyval.cent) = AND_;}
+#line 2024 "asin.c"
+    break;
+
+  case 86: /* opLogic: OR_  */
+#line 643 "src/asin.y"
+               { (yyval.cent) = OR_;}
+#line 2030 "asin.c"
+    break;
+
+  case 87: /* opIgual: IGUAL_  */
+#line 647 "src/asin.y"
+                 {(yyval.cent) = EIGUAL;}
+#line 2036 "asin.c"
+    break;
+
+  case 88: /* opIgual: DIF_  */
+#line 648 "src/asin.y"
+               {(yyval.cent) = EDIST;}
+#line 2042 "asin.c"
+    break;
+
+  case 89: /* opRel: MAYOR_  */
+#line 652 "src/asin.y"
+                 {(yyval.cent) = EMAY;}
+#line 2048 "asin.c"
+    break;
+
+  case 90: /* opRel: MENOR_  */
+#line 653 "src/asin.y"
+                 {(yyval.cent) = EMEN;}
+#line 2054 "asin.c"
+    break;
+
+  case 91: /* opRel: MAYORIGUAL_  */
+#line 654 "src/asin.y"
+                      {(yyval.cent) = EMAYEQ;}
+#line 2060 "asin.c"
+    break;
+
+  case 92: /* opRel: MENORIGUAL_  */
+#line 655 "src/asin.y"
+                      {(yyval.cent) = EMENEQ;}
+#line 2066 "asin.c"
+    break;
+
+  case 93: /* opAd: MAS_  */
+#line 659 "src/asin.y"
+               {(yyval.cent) = ESUM;}
+#line 2072 "asin.c"
+    break;
+
+  case 94: /* opAd: MENOS_  */
+#line 660 "src/asin.y"
+                 {(yyval.cent) = EDIF;}
+#line 2078 "asin.c"
+    break;
+
+  case 95: /* opMul: POR_  */
+#line 664 "src/asin.y"
+               {(yyval.cent) = EMULT;}
+#line 2084 "asin.c"
+    break;
+
+  case 96: /* opMul: DIV_  */
+#line 665 "src/asin.y"
+               {(yyval.cent) = EDIVI;}
+#line 2090 "asin.c"
+    break;
+
+  case 97: /* opUna: MAS_  */
+#line 669 "src/asin.y"
                     { (yyval.cent) = 1; }
-#line 1732 "asin.c"
+#line 2096 "asin.c"
     break;
 
-  case 83: /* opUna: MENOS_  */
-#line 452 "src/asin.y"
+  case 98: /* opUna: MENOS_  */
+#line 670 "src/asin.y"
                     { (yyval.cent) = 2; }
-#line 1738 "asin.c"
+#line 2102 "asin.c"
     break;
 
-  case 84: /* opUna: NOT_  */
-#line 453 "src/asin.y"
+  case 99: /* opUna: NOT_  */
+#line 671 "src/asin.y"
                     { (yyval.cent) = 3; }
-#line 1744 "asin.c"
+#line 2108 "asin.c"
     break;
 
 
-#line 1748 "asin.c"
+#line 2112 "asin.c"
 
       default: break;
     }
@@ -1937,5 +2301,5 @@ yyreturnlab:
   return yyresult;
 }
 
-#line 456 "src/asin.y"
+#line 674 "src/asin.y"
 
