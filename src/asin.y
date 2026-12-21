@@ -265,17 +265,17 @@ instIter
           }
           { $<cent>$ = si; }                          /* $10: direccion INC  */
           expreOP PARC_
-          { emite(GOTOS, crArgNul(), crArgNul(), crArgEtq($<cent>5));  /* -> COND */
-            completaLans($<cent>9, crArgEtq(si));     /* salto -> CUERPO     */
-          }
-          inst
           { if ($3.t != T_ERROR && $3.t != T_VACIO &&
                 $3.t != T_ENTERO && $3.t != T_LOGICO)
                 yyerror("La expresion inicial del 'for' debe ser de tipo simple");
             if ($11.t != T_ERROR && $11.t != T_VACIO &&
                 $11.t != T_ENTERO && $11.t != T_LOGICO)
                 yyerror("La expresion final del 'for' debe ser de tipo simple");
-            emite(GOTOS, crArgNul(), crArgNul(), crArgEtq($<cent>10));   /* -> INC */
+            emite(GOTOS, crArgNul(), crArgNul(), crArgEtq($<cent>5));  /* -> COND */
+            completaLans($<cent>9, crArgEtq(si));     /* salto -> CUERPO     */
+          }
+          inst
+          { emite(GOTOS, crArgNul(), crArgNul(), crArgEtq($<cent>10));   /* -> INC */
             completaLans($<cent>8, crArgEtq(si));     /* salida del for -> FIN */
           }
         ;

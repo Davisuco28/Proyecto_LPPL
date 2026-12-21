@@ -1538,21 +1538,21 @@ yyreduce:
 
   case 42: /* $@11: %empty  */
 #line 268 "src/asin.y"
-          { emite(GOTOS, crArgNul(), crArgNul(), crArgEtq((yyvsp[-7].cent)));  /* -> COND */
+          { if ((yyvsp[-9].expre).t != T_ERROR && (yyvsp[-9].expre).t != T_VACIO &&
+                (yyvsp[-9].expre).t != T_ENTERO && (yyvsp[-9].expre).t != T_LOGICO)
+                yyerror("La expresion inicial del 'for' debe ser de tipo simple");
+            if ((yyvsp[-1].expre).t != T_ERROR && (yyvsp[-1].expre).t != T_VACIO &&
+                (yyvsp[-1].expre).t != T_ENTERO && (yyvsp[-1].expre).t != T_LOGICO)
+                yyerror("La expresion final del 'for' debe ser de tipo simple");
+            emite(GOTOS, crArgNul(), crArgNul(), crArgEtq((yyvsp[-7].cent)));  /* -> COND */
             completaLans((yyvsp[-3].cent), crArgEtq(si));     /* salto -> CUERPO     */
           }
-#line 1545 "asin.c"
+#line 1551 "asin.c"
     break;
 
   case 43: /* instIter: FOR_ PARA_ expreOP PYC_ @7 expre PYC_ @8 @9 @10 expreOP PARC_ $@11 inst  */
-#line 272 "src/asin.y"
-          { if ((yyvsp[-11].expre).t != T_ERROR && (yyvsp[-11].expre).t != T_VACIO &&
-                (yyvsp[-11].expre).t != T_ENTERO && (yyvsp[-11].expre).t != T_LOGICO)
-                yyerror("La expresion inicial del 'for' debe ser de tipo simple");
-            if ((yyvsp[-3].expre).t != T_ERROR && (yyvsp[-3].expre).t != T_VACIO &&
-                (yyvsp[-3].expre).t != T_ENTERO && (yyvsp[-3].expre).t != T_LOGICO)
-                yyerror("La expresion final del 'for' debe ser de tipo simple");
-            emite(GOTOS, crArgNul(), crArgNul(), crArgEtq((yyvsp[-4].cent)));   /* -> INC */
+#line 278 "src/asin.y"
+          { emite(GOTOS, crArgNul(), crArgNul(), crArgEtq((yyvsp[-4].cent)));   /* -> INC */
             completaLans((yyvsp[-6].cent), crArgEtq(si));     /* salida del for -> FIN */
           }
 #line 1559 "asin.c"
